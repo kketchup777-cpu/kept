@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kept — offline review console</title>
+  <meta name="description" content="Offline review console for Kept: simulates Jira Fix Version edits against the real Kept handlers and shows the issue panel and ledger." />
+  <style>
+    body { margin: 0; background: #e9ebe6; color: #18212f; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+    header { padding: 14px 20px; background: #18212f; color: #fff; }
+    header h1 { margin: 0; font-size: 16px; }
+    header p { margin: 2px 0 0; color: #c9ced6; font-size: 13px; }
+    .wrap { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; padding: 16px 20px; }
+    .controls { display: grid; gap: 14px; align-content: start; }
+    .controls h2 { margin: 0; font-size: 14px; }
+    label { display: grid; gap: 3px; font-size: 13px; font-weight: 600; }
+    select, button { font: inherit; font-size: 16px; }
+    select { padding: 5px; }
+    .edit-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 0; border-top: 1px solid #cfd3d6; }
+    .edit-row .what { flex-basis: 100%; font-weight: 600; font-size: 13px; }
+    button { padding: 4px 10px; border: 1px solid #18212f; background: #fff; border-radius: 4px; cursor: pointer; }
+    #log { margin: 0; padding-left: 16px; font-size: 12.5px; color: #5d6676; max-height: 220px; overflow: auto; }
+    .frames { display: grid; gap: 16px; min-width: 0; }
+    iframe { border: 1px solid #cfd3d6; background: #f5f6f2; border-radius: 4px; max-width: 100%; }
+    #panel-frame { height: 640px; }
+    #ledger-frame { width: 100%; height: 760px; }
+    @media (max-width: 1100px) { .wrap { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Kept — offline review console</h1>
+    <p>Stands in for Jira: edits below go to an in-memory Jira and fire Jira-shaped events into the real Kept handlers. Not part of the app.</p>
+  </header>
+  <div class="wrap">
+    <section class="controls" aria-label="Simulated Jira">
+      <label>Viewer <select id="viewer"></select></label>
+      <label>Issue panel for <select id="issue"></select></label>
+      <label>Panel width
+        <select id="width"><option value="760">760 px (issue view)</option><option value="390">390 px (phone)</option><option value="560">560 px (narrow)</option></select>
+      </label>
+      <label>Ledger for project <select id="project"></select></label>
+      <h2>Edit Jira</h2>
+      <div id="edits"></div>
+      <div class="edit-row"><button id="drop" type="button">Drop the next event</button><button id="reset" type="button">Reset world</button></div>
+      <h2>What happened</h2>
+      <ol id="log" reversed></ol>
+    </section>
+    <section class="frames">
+      <iframe id="panel-frame" title="Kept issue panel"></iframe>
+      <iframe id="ledger-frame" title="Kept ledger"></iframe>
+    </section>
+  </div>
+  <script type="module" src="console.js"></script>
+</body>
+</html>

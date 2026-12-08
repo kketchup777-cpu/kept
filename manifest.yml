@@ -1,0 +1,172 @@
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-4000-8000-000000000000
+  runtime:
+    name: nodejs24.x
+
+modules:
+  jira:issuePanel:
+    - key: kept-panel
+      resource: panel
+      resolver:
+        function: resolver
+      title: Kept
+      icon: resource:panel;icon.svg
+
+  jira:projectPage:
+    - key: kept-ledger
+      resource: ledger
+      resolver:
+        function: resolver
+      title: Kept ledger
+
+  # Event names are the live-verified ones from spike K1. The inverted version-event spelling
+  # lints but never fires; only `avi:jira:updated:version` does.
+  trigger:
+    - key: kept-issue-updated
+      function: issue-updated
+      events:
+        - avi:jira:updated:issue
+      filter:
+        ignoreSelf: false
+    - key: kept-version-updated
+      function: version-updated
+      events:
+        - avi:jira:updated:version
+      filter:
+        ignoreSelf: false
+
+  # Events can be lost (K1: the first one after install never arrived), so an hourly sweep
+  # repairs anything a missed event left stale. Every read also recomputes live.
+  scheduledTrigger:
+    - key: kept-sweep
+      function: sweep
+      interval: hour
+
+  jira:entityProperty:
+    - key: kept-index
+      entityType: issue
+      propertyKey: kept
+      values:
+        - path: state
+          type: string
+        - path: slipDays
+          type: number
+
+  rovo:agent:
+    - key: promise-keeper
+      name: Promise Keeper
+      description: Checks the dates your team gave customers against the live Jira plan, warns
+        before a release change breaks one, and drafts honest customer updates from exact facts.
+      prompt: resource:prompts;promise-keeper.txt
+      conversationStarters:
+        - Which customer promises are at risk in this project?
+        - What happens to our customer dates if this issue moves to the next release?
+        - Draft an update for the customer on this ticket
+      actions:
+        - check-release-impact
+        - list-at-risk-promises
+        - draft-customer-update
+
+  action:
+    - key: check-release-impact
+      name: Check release impact
+      function: act-release-impact
+      actionVerb: GET
+      description: Read-only. Lists the customer promises that depend on a dev issue, or
+        simulates moving that issue to another version or shifting a version's release date,
+        and returns which customer dates would slip and by how many days.
+      inputs:
+        devIssueKey:
+          title: Dev issue key
+          type: string
+          required: false
+          description: The development work item customers depend on, for example APP-41.
+            Defaults to the issue in context.
+        targetVersion:
+          title: Target version
+          type: string
+          required: false
+          description: Name of the version to simulate moving the dev issue to, for example 4.3.
+        versionName:
+          title: Version name
+          type: string
+          required: false
+          description: Name of a version whose release date should be simulated as changed.
+        shiftDays:
+          title: Shift in days
+          type: string
+          required: false
+          description: Whole days to move versionName's release date, for example 14 or -3.
+        newReleaseDate:
+          title: New release date
+          type: string
+          required: false
+          description: New release date for versionName in YYYY-MM-DD form.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Project that owns versionName, for example APP. Not needed with devIssueKey.
+    - key: list-at-risk-promises
+      name: List at-risk promises
+      function: act-at-risk
+      actionVerb: GET
+      description: Read-only. Lists customer promises in a project that have slipped, have no
+        dated release, or cannot be checked, with exact dates and slip days.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Support or development project key, for example SUP. Defaults to the
+            project in context.
+        versionName:
+          title: Version name
+          type: string
+          required: false
+          description: Only promises planned on, or originally bound to, this version.
+    - key: draft-customer-update
+      name: Draft customer update
+      function: act-draft-update
+      actionVerb: GET
+      description: Read-only. Returns the exact facts for a customer ticket's promise (promised
+        date, original and current plan, slip days, reason) so the agent can draft an honest
+        customer update.
+      inputs:
+        customerIssueKey:
+          title: Customer issue key
+          type: string
+          required: true
+          description: The customer ticket holding the promise, for example SUP-12.
+
+  # Handler paths are relative to src/ (SpecFence lesson: `src/forge/...` fails forge lint).
+  function:
+    - key: resolver
+      handler: forge/resolvers.handler
+    - key: issue-updated
+      handler: forge/events.issueUpdated
+    - key: version-updated
+      handler: forge/events.versionUpdated
+    - key: sweep
+      handler: forge/events.sweep
+    - key: act-release-impact
+      handler: forge/actions.checkReleaseImpact
+    - key: act-at-risk
+      handler: forge/actions.listAtRiskPromises
+    - key: act-draft-update
+      handler: forge/actions.draftCustomerUpdate
+
+resources:
+  - key: panel
+    path: build/panel
+  - key: ledger
+    path: build/ledger
+  - key: prompts
+    path: prompts
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - manage:jira-project
+    - storage:app
