@@ -1,8 +1,13 @@
-# Checkpoint — 2026-12-08 (offline vertical slice, not registered or deployed)
+# Checkpoint — 2026-12-09 (registered, deployed to development, installed; live UI not yet verified)
 
-State: `./eval.sh` → 9 passed, 0 failed, 0 skipped (116 tests, judge story through Jira-shaped
-events, strict tsc, core purity, manifest K1 invariants, UI build, zero egress, real `forge lint`
-0 errors / 0 warnings + 1 benign scope-change approval notice).
+State: `./eval.sh` → 9 passed, 0 failed, 0 skipped on Node 22.23 and Node 26.14 (117 tests, judge
+story through Jira-shaped events, strict tsc, core purity, manifest K1 invariants, UI build, zero
+egress, real `forge lint` 0 errors / 0 warnings, now linted in place against the real app id).
+
+Forge: app `Kept`, id `b5b0b93d-a601-4801-9c97-c122f8051dac` (developer space `specfence-dev`).
+`development` v2.0.0 deployed; `forge eligibility -e development` → eligible for Runs on Atlassian.
+Installed (development, Jira) on `specfence-dev.atlassian.net` and `one-atlas-vfan.atlassian.net`,
+both "Up-to-date". Staging and production are not deployed.
 
 Run: `npm install`, `./eval.sh`, `npm run serve:demo` → http://127.0.0.1:4417/ (review console;
 `panel.html?issue=SUP-12&viewer=support-lead`, `ledger.html?project=APP&viewer=dev-lead`).
@@ -12,12 +17,20 @@ actions, seeder, KVS store, fake Jira); `src/ui` panel + ledger (vanilla DOM, Pr
 `review/` offline-only shim + console (kept outside `src/` so Forge never lints/packages it);
 `docs/ARCHITECTURE.md` is the contract; design-stage notes live in `.pipi/design/` (gitignored).
 
-Resume tonight:
-1. Re-render the drawer after the new pre-filled Customer field (labels like "Initech" instead of
-   the full summary) and finish design workflow stage 10 (report).
-2. Register a NEW Forge app for Kept, put its id in manifest.yml (currently a placeholder
-   `00000000-0000-4000-8000-000000000000`; the lint gate lints a temp copy with the K1 spike id),
-   deploy to development, `forge eligibility`, install on the test site.
-3. Live checks: seeder on a scratch project, first-event-after-install recompute-on-read, the
-   JQL `issue.property[kept].state = "SLIPPED"`, the three Rovo actions in Promise Keeper.
-4. README / submission copy / demo script (not written yet).
+Fixed in this step:
+- Record promise drawer: the Customer field pre-fills names up to 80 characters (was 40, so long
+  account names left it empty); its placeholder is a hint instead of the clipped ticket summary;
+  the three controls share a 40 px height. Labels that fall back to the summary are cut on a word
+  boundary with an ellipsis (`clipLabel`, tested). Promise Line date labels are placed by measured
+  pixels, so they no longer overlap or run off the frame at 390 px.
+- `tsconfig.json` had `noEmit: true`, which made `forge deploy` fail ("TypeScript emitted no
+  output") although `forge lint` was clean. The type-check gate now rejects that.
+- `node --test tests/` fails on Node 22 (directory import); tests now run with a quoted glob and
+  the spec reporter.
+
+Next:
+1. Live checks through Aside on a scratch project (never `PAY`): seed, panel, same-date move
+   stays silent, +35d slip, in-place version date edit, JQL `issue.property[kept].state =
+   "SLIPPED"`, iframe height, "Open in search", and the three Rovo actions in Promise Keeper on
+   `one-atlas-vfan`.
+2. Production deploy only after the live checks pass, then the demo video and submission copy.

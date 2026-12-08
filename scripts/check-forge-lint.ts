@@ -6,10 +6,11 @@
  * repo's first lint caught three function keys over 23 characters).
  *
  * App id: `forge lint` looks the app id up online and rejects both a malformed placeholder
- * ("must match a v4 UUID") and an unregistered one ("Your app could not be found"). Until the
- * lead registers Kept, manifest.yml carries the placeholder
- * `ari:cloud:ecosystem::app/00000000-0000-4000-8000-000000000000`, and this gate lints a STAGED
- * COPY (temp dir) whose only change is the app id, taken from:
+ * ("must match a v4 UUID") and an unregistered one ("Your app could not be found"). Kept is
+ * registered (b5b0b93d-…, 2026-12-09), so the repo is normally linted in place. If manifest.yml
+ * ever carries the placeholder
+ * `ari:cloud:ecosystem::app/00000000-0000-4000-8000-000000000000` (e.g. in a fork), this gate lints
+ * a STAGED COPY (temp dir) whose only change is the app id, taken from:
  *   1. $KEPT_LINT_APP_ID (an `ari:cloud:ecosystem::app/<uuid>` or bare uuid), else
  *   2. ../spike-k1/manifest.yml — Kept's own throwaway K1 spike app.
  * Lint is read-only: nothing is registered, deployed or installed. Once manifest.yml has a real

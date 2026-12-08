@@ -27,6 +27,18 @@ import type { HistoryEntry, HistorySource, PromiseEnvelope, PromiseStore } from 
 export const PROPERTY_KEY = 'kept';
 export const QUOTE_MAX = 280;
 export const LABEL_MAX = 120;
+
+/**
+ * Fits a customer label into LABEL_MAX characters. Long labels end on a word boundary with an
+ * ellipsis, so a summary-derived label never stops mid-word ("…Lyon and R").
+ */
+export function clipLabel(text: string): string {
+  if (text.length <= LABEL_MAX) return text;
+  const cut = text.slice(0, LABEL_MAX - 1);
+  const space = cut.lastIndexOf(' ');
+  const head = space >= LABEL_MAX / 2 ? cut.slice(0, space) : cut;
+  return `${head.replace(/[\s,;:.—–-]+$/u, '')}…`;
+}
 export const SWEEP_BATCH = 100;
 
 export const JQL = {
@@ -526,7 +538,7 @@ export class KeptService {
     if (dev.id === customer.id) throw new KeptError('SELF_BINDING', 'A promise must be bound to a different (dev) issue.');
 
     const rawLabel = typeof input.customerLabel === 'string' ? input.customerLabel.trim() : '';
-    const customerLabel = (rawLabel || customer.summary.trim()).slice(0, LABEL_MAX);
+    const customerLabel = clipLabel(rawLabel || customer.summary.trim());
     const id = promiseId(customer.id, dev.id, promisedDate);
     const appReader = this.appReaderFrom([devRead]);
 

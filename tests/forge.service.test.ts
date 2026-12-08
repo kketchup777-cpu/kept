@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { buildDemoWorld, createHarness } from '../fixtures/demo-world';
-import { KeptError, transitionFromItems } from '../src/forge/service';
+import { clipLabel, KeptError, LABEL_MAX, transitionFromItems } from '../src/forge/service';
 
 async function rejects(p: Promise<unknown>, code: string): Promise<void> {
   await assert.rejects(p, (e: unknown) => e instanceof KeptError && e.code === code);
@@ -51,6 +51,17 @@ test('recordPromise validates date, quote length, dev visibility and self-bindin
   const issue = h.world.issueByKeyOrId('SUP-15')!;
   assert.equal((await h.store.idsByCustomer(issue.id)).length, 1);
   assert.equal((await h.store.getHistory(first.promise.id)).length, 1);
+});
+
+test('clipLabel keeps short labels and ends long ones on a word boundary with an ellipsis', () => {
+  assert.equal(clipLabel('ACME'), 'ACME');
+  assert.equal(clipLabel('x'.repeat(LABEL_MAX)), 'x'.repeat(LABEL_MAX));
+  const long = 'Umbrella Pharmaceuticals International Holdings (EMEA Regional Subsidiaries) — SAML federation for the Basel, Lyon and Rotterdam sites';
+  const clipped = clipLabel(long);
+  assert.ok(clipped.length <= LABEL_MAX, 'fits the limit');
+  assert.ok(clipped.endsWith('…'), 'marks the cut');
+  assert.equal(clipped, 'Umbrella Pharmaceuticals International Holdings (EMEA Regional Subsidiaries) — SAML federation for the Basel, Lyon and…');
+  assert.equal(clipLabel('y'.repeat(LABEL_MAX + 10)), `${'y'.repeat(LABEL_MAX - 1)}…`, 'one unbroken word is cut hard');
 });
 
 test('panel suggests the confirmable comment with the catalog version, and hides it once recorded', async () => {

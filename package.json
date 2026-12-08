@@ -9,7 +9,7 @@
     "node": ">=22.6.0"
   },
   "scripts": {
-    "test": "node --no-deprecation --import ./scripts/resolve-ts.mjs --test tests/",
+    "test": "node --no-deprecation --import ./scripts/resolve-ts.mjs --test-reporter=spec --test 'tests/**/*.test.ts'",
     "build:ui": "node scripts/build-ui.mjs",
     "serve:demo": "npm run build:ui -- --demo && node --no-deprecation --import ./scripts/resolve-ts.mjs scripts/serve-demo.ts",
     "scenarios": "node --no-deprecation --import ./scripts/resolve-ts.mjs scripts/run-scenarios.ts",

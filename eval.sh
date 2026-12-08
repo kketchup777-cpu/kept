@@ -60,7 +60,8 @@ node_version() {
 
 run_tests() {
   local out status
-  out=$("${TS[@]}" --test tests/ 2>&1)
+  # A quoted glob (not a directory argument) and an explicit reporter behave the same on Node 22 and 26.
+  out=$("${TS[@]}" --test-reporter=spec --test 'tests/**/*.test.ts' 2>&1)
   status=$?
   if [ "$status" -ne 0 ]; then
     printf '%s\n' "$out" | grep -E '✖|not ok|AssertionError|Error' | head -30

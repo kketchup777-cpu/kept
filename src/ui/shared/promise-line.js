@@ -139,7 +139,45 @@ export function promiseLine(v, opts = {}) {
 }
 
 function label(side, pct, prefix, strong, ...rest) {
-  return h('div', { class: `pl-label ${side}`, style: { left: `${pct}%` } }, prefix, h('b', null, strong), ...rest);
+  return h('div', { class: `pl-label ${side}`, 'data-at': String(pct), style: { left: `${pct}%` } }, prefix, h('b', null, strong), ...rest);
+}
+
+const LABEL_GAP = 10;
+
+/**
+ * Places the date labels of every full-size Promise Line by measured pixels instead of percent:
+ * inside the span when both fit, outside it otherwise, always inside the frame and never on top of
+ * each other. The CSS placement stays as the no-JS fallback. Call after each render and on resize.
+ */
+export function fitLineLabels(scope) {
+  if (!scope || typeof scope.querySelectorAll !== 'function') return;
+  for (const line of scope.querySelectorAll('.pl:not(.compact)')) {
+    const width = line.clientWidth;
+    if (!width) continue;
+    const items = [...line.querySelectorAll('.pl-label')]
+      .map((el) => ({ el, a: (Number(el.dataset.at) * width) / 100, w: el.offsetWidth, mid: el.classList.contains('mid') }))
+      .filter((it) => Number.isFinite(it.a))
+      .sort((x, y) => x.a - y.a);
+    const clamp = (l, w) => Math.max(0, Math.min(l, width - w));
+    if (items.length === 1) {
+      const [it] = items;
+      it.l = clamp(it.mid ? it.a - it.w / 2 : it.el.classList.contains('end') ? it.a - it.w : it.a, it.w);
+    } else if (items.length === 2) {
+      const [p, q] = items;
+      const inward = p.a + p.w + LABEL_GAP <= q.a - q.w;
+      p.l = clamp(inward ? p.a : p.a - p.w, p.w);
+      q.l = clamp(inward ? q.a - q.w : q.a, q.w);
+      if (p.l + p.w + LABEL_GAP > q.l) {
+        p.l = clamp(q.l - LABEL_GAP - p.w, p.w);
+        if (p.l + p.w + LABEL_GAP > q.l) q.l = clamp(p.l + p.w + LABEL_GAP, q.w);
+      }
+    } else continue;
+    for (const it of items) {
+      it.el.style.left = `${Math.round(it.l)}px`;
+      it.el.style.transform = 'none';
+      it.el.style.textAlign = 'left';
+    }
+  }
 }
 
 /** The shared axis for a set of verdicts (ledger), padded a few days each side. */

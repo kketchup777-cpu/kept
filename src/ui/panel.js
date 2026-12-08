@@ -7,7 +7,7 @@
  */
 import { h, mount, plural, copyText } from './shared/dom';
 import { call, openSearch } from './shared/api';
-import { promiseLine, sharedDomain } from './shared/promise-line';
+import { fitLineLabels, promiseLine, sharedDomain } from './shared/promise-line';
 import { formatDay, formatDayLong, formatSlip } from '../core/labels';
 import { computeVerdict, daysBetween, isIsoDate } from '../core/state';
 
@@ -187,7 +187,7 @@ function devFor(s) {
  */
 function customerGuess() {
   const summary = String((model.issue && model.issue.summary) || '').replace(/^\[[^\]]*\]\s*/, '');
-  const m = /^(.{2,40}?)\s+(?:—|–|-|:)\s+\S/.exec(summary) || /^(.{2,40}?):\s+\S/.exec(summary);
+  const m = /^(.{2,80}?)\s+(?:—|–|-|:)\s+\S/.exec(summary) || /^(.{2,80}?):\s+\S/.exec(summary);
   return m ? m[1].trim() : '';
 }
 
@@ -236,7 +236,8 @@ function drawerBlock() {
         usingOther ? h('input', { id: linked.length ? 'kept-other' : 'kept-dev', type: 'text', placeholder: 'e.g. APP-41', autocapitalize: 'characters', value: drawer.otherKey, oninput: (e) => { drawer.otherKey = e.target.value; }, 'aria-label': 'Dev issue key' }) : null)),
     h('div', { class: 'field' },
       h('label', { for: 'kept-customer' }, 'Customer'),
-      h('input', { id: 'kept-customer', type: 'text', maxlength: '120', value: drawer.customerLabel, placeholder: model.issue.summary, oninput: (e) => { drawer.customerLabel = e.target.value; } })),
+      h('input', { id: 'kept-customer', type: 'text', maxlength: '120', autocomplete: 'off', value: drawer.customerLabel, placeholder: 'Customer or account name', 'aria-describedby': 'kept-customer-hint', oninput: (e) => { drawer.customerLabel = e.target.value; } }),
+      h('span', { class: 'hint', id: 'kept-customer-hint' }, 'Leave blank to use the issue summary.')),
     h('div', { class: 'field' },
       h('label', { for: 'kept-quote' }, 'What was promised'),
       h('textarea', { id: 'kept-quote', maxlength: '280', oninput: (e) => { drawer.quoteExcerpt = e.target.value; } }, drawer.quoteExcerpt),
@@ -335,7 +336,10 @@ function render() {
     drawer ? null : suggestionsBlock(suggestions),
     promises.length || dep ? jqlFooter() : null));
   flash = null;
+  fitLineLabels(root);
 }
+
+window.addEventListener('resize', () => fitLineLabels(root));
 
 window.addEventListener('message', (event) => {
   if (event.data === 'kept:refresh') load({ quiet: true });

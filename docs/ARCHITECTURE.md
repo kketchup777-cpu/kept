@@ -16,7 +16,7 @@ src/forge/identity.ts, src/forge/actions.ts, src/forge/resolvers.ts, eval.sh) an
   no Math.random). All "today" values are passed in as ISO date strings.
 - TypeScript must use erasable syntax only (Node 26 type-stripping runs tests): no enums, no namespaces, no
   parameter properties, `import type` for types. Imports are extensionless (`'./state'`) — Forge's bundler needs that;
-  tests run with `node --no-deprecation --import ./scripts/resolve-ts.mjs --test tests/` (hook copied from SpecFence).
+  tests run with `node --no-deprecation --import ./scripts/resolve-ts.mjs --test-reporter=spec --test 'tests/**/*.test.ts'` (hook copied from SpecFence; the quoted glob works on Node 22 and 26).
 - Dates: ISO `YYYY-MM-DD`, compared as UTC days via Date.UTC math. No timezones.
 
 ## K1 lessons (live verified — must hold)

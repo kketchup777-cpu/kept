@@ -235,6 +235,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .field input, .field select, .field textarea {
   width: 100%; font-size: 16px; padding: 7px 9px; border: 1px solid #b9bfc6; border-radius: var(--radius); background: #fff;
 }
+.drawer .field input, .drawer .field select { height: 40px; line-height: 1.4; }
+.field input::placeholder, .field textarea::placeholder { color: #6b7380; opacity: 1; }
 .field textarea { min-height: 64px; resize: vertical; font-size: 16px; line-height: 1.45; }
 .field-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .drawer .preview { margin: 4px 0 12px; }
