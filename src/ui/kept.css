@@ -1,6 +1,6 @@
 /*
  * Kept — one stylesheet for the issue panel and the project ledger.
- * Plan: .pipi/design/plan.md. Paper + ink carry the screen; the three state colours appear
+ * Paper + ink carry the screen; the three state colours appear
  * only on the Promise Line span, its delta figure and the matching status chip.
  * No external fonts or assets (Runs on Atlassian CSP): OS sans with tabular figures.
  */
@@ -60,6 +60,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn.secondary:hover { border-color: var(--ink); background: #eceee9; }
 .btn.link { background: none; border: 0; color: var(--ink); padding: 0; min-height: 0; text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
 .btn[disabled] { opacity: 0.55; cursor: progress; }
+.btn.link.danger { color: #7d1a1e; }
+.confirm-remove { display: inline-flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
 
 .chip {
   display: inline-block; padding: 0 7px; border-radius: 3px;

@@ -64,6 +64,8 @@ export interface FakeViewer {
   accountId: string;
   browse: Set<string> | 'all';
   admin: Set<string>;
+  /** Projects where the viewer may edit issues (EDIT_ISSUES); `null` means wherever they can browse. */
+  edit: Set<string> | 'all' | null;
 }
 
 export interface ChangelogItem {
@@ -143,11 +145,13 @@ export class FakeJiraWorld {
     return project;
   }
 
-  addViewer(accountId: string, access: { browse: string[] | 'all'; admin?: string[] }): void {
+  /** `edit` defaults to every project the viewer can browse; pass `[]` for a browse-only viewer. */
+  addViewer(accountId: string, access: { browse: string[] | 'all'; admin?: string[]; edit?: string[] | 'all' }): void {
     this.viewers.set(accountId, {
       accountId,
       browse: access.browse === 'all' ? 'all' : new Set(access.browse),
       admin: new Set(access.admin ?? []),
+      edit: access.edit === undefined ? null : access.edit === 'all' ? 'all' : new Set(access.edit),
     });
   }
 
@@ -294,6 +298,16 @@ export class FakeJiraWorld {
     const project = this.projects.get(projectId);
     const viewer = this.viewers.get(actor.accountId);
     return !!project && !!viewer && viewer.admin.has(project.key) && this.canBrowse(actor, projectId);
+  }
+
+  canEdit(actor: Actor, projectId: string): boolean {
+    if (actor.kind === 'app') return true;
+    if (!this.canBrowse(actor, projectId)) return false;
+    const viewer = this.viewers.get(actor.accountId);
+    if (!viewer) return false;
+    if (viewer.edit === null || viewer.edit === 'all') return true;
+    const project = this.projects.get(projectId);
+    return !!project && viewer.edit.has(project.key);
   }
 
   count(method: string): void {
@@ -665,6 +679,15 @@ class FakeJiraClient implements JiraGateway {
     const project = this.world.projectByKey(projectKey);
     if (!project) return MISSING;
     return ok(this.world.canAdmin(this.actor, project.id));
+  }
+
+  async hasIssuePermission(issueKey: string, permission: 'EDIT_ISSUES'): Promise<JiraResult<boolean>> {
+    this.world.count('hasIssuePermission');
+    void permission;
+    // Jira answers 404 for an issue the caller cannot browse.
+    const issue = this.visibleIssue(issueKey);
+    if (!issue) return MISSING;
+    return ok(this.world.canEdit(this.actor, issue.projectId));
   }
 }
 

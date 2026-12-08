@@ -10,9 +10,14 @@
  *   nothing new, and reset deletes only tracked, app-created items: issues first, then versions,
  *   then the promises bound to them — then seeds again.
  * - Issue keys are never hardcoded; they come back from Jira.
+ * - Dates are relative to the seed day (`deps.today()`): promise, 4.2 and 4.2.1 on today + 14,
+ *   4.3 35 days later. The seed day is stored with the state, so a repeat seed on a later day
+ *   reuses the same dates instead of recording a second promise; reset starts from today again.
  */
 
-import { SAMPLE } from '../core/sample';
+import { buildSample } from '../core/sample';
+import { isIsoDate } from '../core/state';
+import type { ISODate } from '../core/types';
 import type { JiraGateway } from './jira';
 import { KeptError, KeptService } from './service';
 import type { KeptDeps } from './service';
@@ -23,6 +28,8 @@ export interface SampleState {
   versions: Record<string, { id: string; name: string; created: boolean }>;
   issues: Record<string, { id: string; key: string; created: boolean }>;
   links: string[];
+  /** The day the sample dates are counted from (absent in states saved before relative dates). */
+  seededOn?: ISODate;
 }
 
 export interface SeedResult {
@@ -62,6 +69,8 @@ export async function seedSample(deps: KeptDeps, projectKey: string, accountId: 
     issues: {},
     links: [],
   };
+  if (!isIsoDate(state.seededOn)) state.seededOn = deps.today();
+  const SAMPLE = buildSample(state.seededOn);
   const newly = { versions: 0, issues: 0, links: 0, comments: 0 };
   const reusedVersions: string[] = [];
   const save = () => deps.store.setMeta(metaKey(project.id), state);

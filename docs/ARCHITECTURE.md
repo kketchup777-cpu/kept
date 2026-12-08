@@ -101,12 +101,13 @@ export function simulate(promises: PromiseRecord[], plan: LivePlan, s: Scenario)
 export function dependents(promises, plan, target: { devIssueId?: string; versionId?: string }): PromiseRecord[]
 ```
 visibility.ts — `partitionByVisibility(items, isVisible: (customerIssueKey) => boolean) → { visible, restrictedCount }`.
-sample.ts — fixture definition only (no I/O): prefix `[Kept sample]`; versions 4.2 2026-12-15, 4.2.1 2026-12-15, 4.3 2027-01-19
+sample.ts — fixture definition only (no I/O): `buildSample(today)` with prefix `[Kept sample]`; dates relative to the seed day:
+  promise = 4.2 = 4.2.1 = today + 14, 4.3 = promise + 35 (seeded 2027-01-12 → Jan 26 / Jan 26 / Mar 2)
   (descriptions "Created by Kept sample workspace"); customer tickets ACME (summary "[Kept sample] ACME — SSO login loop blocks
-  rollout", comment "Confirmed with ACME on the call: we'll ship the SSO session fix in 4.2, by December 15.") and Globex
-  ("[Kept sample] Globex — CSV export truncates long invoices", comment "Told Globex the export fix lands Dec 15, 2026 with release 4.2."),
+  rollout", comment "Confirmed with ACME on the call: we'll ship the SSO session fix in 4.2, by January 26.") and Globex
+  ("[Kept sample] Globex — CSV export truncates long invoices", comment "Told Globex the export fix lands Jan 26, 2027 with release 4.2."),
   dev ticket "[Kept sample] Fix SAML session refresh loop" on 4.2 linked (Relates) to both customers, distractor dev ticket
-  "[Kept sample] Upgrade structured logging library" on 4.3, no customer links. Export SAMPLE constant.
+  "[Kept sample] Upgrade structured logging library" on 4.3, no customer links. The seeder stores the seed day so a repeat seed reuses it; reset counts from the reset day.
 labels.ts — formatting helpers shared by UI + agent: `formatDay('2026-12-15') → 'Dec 15'`, `formatDayLong → 'Dec 15, 2026'`,
   `formatSlip(35) → '+35d'`, `stateLabel(state)`.
 
@@ -118,7 +119,7 @@ labels.ts — formatting helpers shared by UI + agent: `formatDay('2026-12-15') 
   { issue: { key, id, summary, projectKey, projectId }, viewer: { accountId },
     promises: Array<{ record: PromiseRecord; verdict: Verdict; history: HistoryEntry[]; dev: { key; summary? } | null }>,  // on THIS customer issue
     dependents: null | { devIssue: { key, summary }, planVersion: VersionInfo | null, visible: Array<{ customerIssueKey, customerLabel, promisedDate, verdict }>, restrictedCount: number,
-                         moveOptions: Array<{ version: VersionInfo; newlySlipped: number; maxSlipDays: number }> },  // preventive warning when this issue is a dev issue others depend on
+                         moveOptions: Array<{ version: VersionInfo; newlySlipped: number; worsened: number; stillSlipped: number; late: number; maxSlipDays: number }> },  // preventive warning when this issue is a dev issue others depend on
     suggestions: Suggestion[],                      // from this issue's comments+description vs the catalog of the linked dev issues' projects (or own project)
     linkedIssues: Array<{ key, id, summary, fixVersions: VersionInfo[] }>,  // candidate dev issues (issue links), visible to viewer
     catalog: VersionInfo[],                         // versions of the candidate dev project(s)
@@ -128,6 +129,7 @@ labels.ts — formatting helpers shared by UI + agent: `formatDay('2026-12-15') 
   HistoryEntry: { at: string; kind: classifyChange kind; alert: boolean; from: { versionName, planDate } | null; to: { versionName, planDate }; slipDays: number; source: 'record' | 'issue-event' | 'version-event' | 'read' | 'sweep' }
 - `recordPromise({ promisedDate, devIssueKey, quoteExcerpt, customerLabel?, sourceId? })` → { promise, verdict } (customer issue = context issue; createdBy = context.accountId)
 - `removePromise({ id })` → { removed: true }
+- Both require `EDIT_ISSUES` on the customer issue, checked as the user (`mypermissions?issueKey=…`); otherwise `NO_EDIT_PERMISSION`.
 - `getLedger({})` (project from context) → LedgerModel:
   { project: { key, id, name }, groups: Array<{ version: VersionInfo | null /* null = unscheduled */, promises: Array<{record, verdict, customerVisible: boolean}> }>,
     restrictedCount, counts: { ON_TRACK, SLIPPED, UNSCHEDULED, UNKNOWN, KEPT }, versions: VersionInfo[], devIssues: Array<{key,id,summary,fixVersions}>,

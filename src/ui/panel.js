@@ -15,6 +15,7 @@ const root = document.getElementById('root');
 let model = null;
 let drawer = null; // { promisedDate, devIssueKey, otherKey, quoteExcerpt, customerLabel, sourceId, error, busy }
 let flash = null;
+let removing = null; // { id, busy }: the promise whose Remove is waiting for Confirm remove
 
 async function load({ quiet = false } = {}) {
   if (!quiet || !model) mount(root, h('p', { class: 'loading', role: 'status' }, 'Checking live Jira dates…'));
@@ -110,8 +111,25 @@ function promiseBlock(item) {
         return h('li', null, h('span', null, formatDay(String(e.at).slice(0, 10))), h('span', { class: t.cls }, t.text));
       })) : null,
     h('div', { class: 'row-actions' },
-      h('span', { class: 'muted' }, alerts === 0 ? 'No alerts sent' : `${plural(alerts, 'alert')} sent`, ' — only real slips alert; same-date moves stay silent'),
-      h('button', { class: 'btn link', onclick: () => remove(record) }, 'Remove promise')));
+      h('span', { class: 'muted' }, alerts === 0 ? 'No alerts recorded' : `${plural(alerts, 'alert')} recorded`, ' — only real slips alert; same-date moves stay silent'),
+      removeControls(record)));
+}
+
+/** Remove is two steps: "Remove promise" asks, "Confirm remove" deletes. Both lock while busy. */
+function removeControls(record) {
+  if (!removing || removing.id !== record.id) {
+    return h('button', { class: 'btn link', type: 'button', onclick: () => { removing = { id: record.id, busy: false }; render(); focusRemove('confirm'); } }, 'Remove promise');
+  }
+  const busy = removing.busy;
+  return h('span', { class: 'confirm-remove', role: 'group', 'aria-label': `Remove the ${formatDay(record.promisedDate)} promise?` },
+    h('span', { class: 'muted' }, `Remove the ${formatDay(record.promisedDate)} promise? `),
+    h('button', { class: 'btn link danger', type: 'button', 'data-remove': 'confirm', disabled: busy, onclick: () => remove(record) }, busy ? 'Removing…' : 'Confirm remove'),
+    h('button', { class: 'btn link', type: 'button', 'data-remove': 'cancel', disabled: busy, onclick: () => { removing = null; render(); } }, 'Cancel'));
+}
+
+function focusRemove(which) {
+  const el = root.querySelector(`[data-remove="${which}"]`);
+  if (el) el.focus();
 }
 
 function dependentsBlock(dep) {
@@ -138,10 +156,24 @@ function dependentsBlock(dep) {
           const date = o.version.releaseDate ? formatDay(o.version.releaseDate) : 'no date';
           let effect; let cls;
           if (!o.version.releaseDate) { effect = `${plural(total, 'promise')} would become unscheduled`; cls = 'SLIPPED'; }
-          else if (o.newlySlipped > 0) { effect = `${o.newlySlipped} would slip, up to ${formatSlip(o.maxSlipDays)}`; cls = 'SLIPPED'; }
+          else if (lateCount(o) > 0) { effect = `${lateText(o)}, up to ${formatSlip(o.maxSlipDays)}`; cls = 'SLIPPED'; }
           else { effect = 'Every promise still on time · no alert'; cls = 'QUIET'; }
           return h('tr', null, h('td', null, h('b', null, o.version.name), ` · ${date}`), h('td', { class: `effect ${cls}` }, effect));
         })))] : null);
+}
+
+/** Promises late on a candidate version: newly slipped, slipping further, or still slipped. */
+function lateCount(o) {
+  if (typeof o.late === 'number') return o.late;
+  return (o.newlySlipped || 0) + (o.worsened || 0) + (o.stillSlipped || 0);
+}
+
+function lateText(o) {
+  const parts = [];
+  if (o.newlySlipped) parts.push(`${o.newlySlipped} would slip`);
+  if (o.worsened) parts.push(`${o.worsened} would slip further`);
+  if (o.stillSlipped) parts.push(`${o.stillSlipped} would stay late`);
+  return parts.join(', ') || `${lateCount(o)} would be late`;
 }
 
 function chipText(v) {
@@ -282,11 +314,16 @@ async function confirmSuggestion(s, dev, button) {
 }
 
 async function remove(record) {
+  if (!removing || removing.id !== record.id || removing.busy) return;
+  removing.busy = true;
+  render();
   try {
     await call('removePromise', { id: record.id });
+    removing = null;
     flash = { kind: 'ok', text: `Removed the ${formatDay(record.promisedDate)} promise. The Jira search property was updated.` };
     await load({ quiet: true });
   } catch (error) {
+    removing = null;
     flash = { kind: 'error', text: error.message };
     render();
   }

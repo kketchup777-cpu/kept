@@ -9,9 +9,14 @@ Best Agents with Rovo).
 
 [**Install Kept for Jira Cloud**][install] using Atlassian’s Production sharing link. A site admin
 installs the app; a project admin can then open **Kept ledger → Seed sample workspace** in a Jira
-Software project. Use a fresh test project to get the dates shown below.
+Software project. Use a fresh test project.
 
-Production `v2.0.0` is eligible for **Runs on Atlassian**. Forge App ID:
+Sample dates are computed relative to the day you click **Seed sample workspace**: both customers
+are promised that day + 14, versions 4.2 and 4.2.1 ship on that same day, and 4.3 ships 35 days
+later. Our screenshots were captured on Dec 8, 2026, so they show Dec 15 and Jan 19. Your dates
+will differ, but the gaps are the same: 4.2.1 lands on the promised day and 4.3 is **+35d**.
+
+Production `v2.1.0` is eligible for **Runs on Atlassian**. Forge App ID:
 `ari:cloud:ecosystem::app/b5b0b93d-a601-4801-9c97-c122f8051dac`.
 
 [install]: https://developer.atlassian.com/console/install/b5b0b93d-a601-4801-9c97-c122f8051dac?signature=AYABePsYxzNHNP6VPvc85xWeJ%2BYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB1G7xQ6kndzzTQzL7w7Dn2QAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDLu86I5c4FY5x1BXagIBEIA7dkPiEdpmiwRtQ4C5eMJVO6%2BcA2vFMMUPFP4NErlizHLrvkNytv1wng5bI8EnXEp7oJcmuQCjyrDmydkAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGsGdetSOZ9pkgpwB0heb7DAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM%2F7Sc4PxZEzyXkalGAgEQgDtwC8cTUVEzEbjlu4qkc6dMrZhQ5ujBx6ZProvD9V4zKuGN37e2BIZBo%2BBcP4mnFZU59NbAlShwsjlwzwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEASeYYqVohSyGTtB%2FAFkREIwAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwnEJE%2FJ4JsOav5bnICARCAO%2F%2Ff4ERD4z0EnjqAhpQVgo5Vte44ryGQHeR7982hjgO2T1RApY0CYPEF%2FPNtvQuru2BOQGPpTuNR9j0qAgAAAAAMAAAQAAAAAAAAAAAAAAAAAFXEMRRYOM9Ngcm0oQpHCzH%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLAWsUzzs5pnCPi92CYoi08IyqOeY20PAy0w3ioxU23UxOwkPAm37J5xodt5a1r9CNMVChtobf8Iwl8b6qnqPfxmNI%3D&product=jira
@@ -32,7 +37,7 @@ has to ship. From then on it checks the promise against the dev issue's live Fix
 - If the viewer can't see the dev issue, it is **unknown**. An unknown promise is never shown as
   green.
 
-A move that keeps the same date (4.2 → 4.2.1, both Dec 15) is recorded but stays silent. Only
+A move that keeps the same date (4.2 → 4.2.1, both on the promised day) is recorded but stays silent. Only
 real slips raise an alert. Developers see the dependent customer dates on the dev issue itself,
 before they move it.
 
@@ -44,7 +49,7 @@ the post marks the current release date. Select an image for the full-size captu
 | The release moved | Before the next move |
 | --- | --- |
 | [![Ledger showing ACME and Globex 35 days past their promised date](docs/img/ledger-slipped.png)](docs/img/ledger-slipped.png) | [![Promise Keeper comparing two Fix Versions and a ten-day delay](docs/img/rovo-preventive-oracle.png)](docs/img/rovo-preventive-oracle.png) |
-| Both customers were promised Dec 15. Moving the fix to 4.3 puts delivery on Jan 19. | Rovo identifies 4.2.1 as the option that keeps both dates. |
+| Both customers were promised Dec 15 (sample seeded Dec 8). Moving the fix to 4.3 puts delivery on Jan 19, 35 days late. | Rovo identifies 4.2.1 as the option that keeps both dates. |
 
 | From a customer comment | A move that stays silent |
 | --- | --- |
@@ -70,13 +75,15 @@ Video link pending upload. <!-- YOUTUBE_URL_TBD -->
 | `jira:issuePanel` | `kept-panel` | On a customer ticket: each promise as a sentence plus the **Promise Line** (promised day as a ringed stop, live release day as a solid post, the gap in days), its history, and **Record promise**, which can be pre-filled from a date found in the ticket's comments. On a dev ticket: the customer dates that depend on it, a count of promises on tickets the viewer can't open, and what each candidate Fix Version would do to them. |
 | `jira:projectPage` | `kept-ledger` | **Kept ledger.** All promises in the project grouped by Fix Version on one shared day axis, a what-if simulator (shift a release date, or move an issue to another version), and a one-click sample workspace for project admins. |
 | `rovo:agent` | `promise-keeper` | **Promise Keeper.** Answers "which promises are at risk", "what happens if this issue moves", and drafts customer updates from exact facts. |
-| `action` ×3 | `check-release-impact`, `list-at-risk-promises`, `draft-customer-update` | Read-only (`GET`) Rovo actions. Each runs as the asking user and returns only promises on tickets that user can open. |
+| `action` ×3 | `check-release-impact`, `list-at-risk-promises`, `draft-customer-update` | Rovo actions (`actionVerb: GET`). They never edit Jira issues, versions, or comments (they may refresh Kept's own status property and history on read). Each runs as the asking user and returns only promises on tickets that user can open. |
 | `trigger` | `kept-issue-updated` (`avi:jira:updated:issue`), `kept-version-updated` (`avi:jira:updated:version`) | Recompute the affected promises when a Fix Version changes or a version's date is edited in place. |
 | `scheduledTrigger` | `kept-sweep` (hourly) | Repairs anything a missed event left stale. |
 | `jira:entityProperty` | `kept-index` | Indexes the `kept` issue property (`state`, `slipDays`), so plain JQL finds slipped promises: `issue.property[kept].state = "SLIPPED"`. |
 
 Scopes: `read:jira-work`, `write:jira-work`, `manage:jira-project`, `storage:app`. No Org-Admin
-or Teamwork Graph scopes, no `remotes`, no `permissions.external`.
+or Teamwork Graph scopes, no `remotes`, no `permissions.external`. `manage:jira-project` is used
+only when a project admin clicks **Seed sample workspace** or **Reset sample**, to create and
+delete the sample Fix Versions; normal promise tracking never uses it.
 
 ## Architecture
 
@@ -88,7 +95,7 @@ or Teamwork Graph scopes, no `remotes`, no `permissions.external`.
   │ forge/events.ts     issueUpdated · versionUpdated · hourly sweep                      │
   │ forge/resolvers.ts  getPanel · recordPromise · removePromise · getLedger · simulate   │
   │                     seedSample · resetSample                                          │
-  │ forge/actions.ts    3 read-only Rovo actions                                          │
+  │ forge/actions.ts    3 Rovo GET actions (never edit Jira issues or versions)           │
   │        └──► forge/service.ts ──► src/core (pure: verdicts, comment parser, what-if)   │
   │                    │                                                                  │
   │                    ├──► Forge KVS (storage:app): promises, indexes, history           │
@@ -124,7 +131,7 @@ Issue keys below are from that run; Jira assigns new keys on another site or aft
 
 | Check | Result |
 | --- | --- |
-| Deployment & distribution | `forge deploy -e production` deployed **v2.0.0**. `forge eligibility -e production` confirmed **Runs on Atlassian** eligibility. [Production sharing link][install] generated. |
+| Deployment & distribution | The walkthrough ran on **v2.0.0**. On 2026-12-09 `forge deploy -e production` deployed **v2.1.0** (relative sample dates, Edit Issues check, two-step Remove, same scopes) and `forge eligibility -e production` confirmed **Runs on Atlassian** eligibility for it. Both installations upgraded without a new consent. [Production sharing link][install] unchanged. |
 | Installations | Production only on both Jira Cloud test sites: `one-atlas-vfan.atlassian.net` and `specfence-dev.atlassian.net`. |
 | Sample workspace & issue panels | One-click seed and reset verified. **Confirm Dec 15** recorded Globex’s comment suggestion. The dev panel on `KEPT-11` showed both dependent dates and warned what moving the fix would do. |
 | Same-date move | `4.2 → 4.2.1`: **Same date · silent**, 0 alerts; the slipped-ticket query returned `[]`. |
@@ -133,7 +140,7 @@ Issue keys below are from that run; Jira assigns new keys on another site or aft
 | Date edit & reconciliation | Editing the release date in place produced a +7d slip via `avi:jira:updated:version`. The hourly scheduled sweep (`kept-sweep`) also ran. |
 | Promise Keeper in live Rovo | `list-at-risk-promises` found the two customers; `draft-customer-update` drafted ACME’s update. In one turn, `check-release-impact` compared a move to 4.3 (+35d), a move to 4.2.1 (same date), and a 10-day delay to 4.2 (+10d). |
 | Production logs | 0 errors in `forge logs -e production` for the walkthrough. |
-| Repository checks | `./eval.sh`: 9/9 gates, including 117 tests, a Jira event replay, type checks, UI build, external egress scan and real `forge lint` (0 errors, 0 warnings). |
+| Repository checks | `./eval.sh`: 9/9 gates, including 123 tests, a Jira event replay, type checks, UI build, external egress scan and real `forge lint` (0 errors, 0 warnings). |
 | Coverage limits | Verified in Jira Software projects. Jira Service Management portals are untested. Kept renders in light theme only. |
 
 ## Run it
@@ -154,12 +161,14 @@ The demo's "today" is fixed at 2026-12-08.
 ### What the sample changes
 
 **Seed sample workspace** sets up two customer issues, two dev issues and three versions in your
-project. ACME and Globex both link to the SAML fix on 4.2; the other dev issue has no customer
-promise. ACME starts with a recorded promise. Open the Globex issue’s Kept panel and choose
-**Confirm Dec 15** to record the second. If a version already has a sample name (4.2, 4.2.1 or
+project. Dates count from the seed day: the promise, 4.2 and 4.2.1 fall on that day + 14 and 4.3
+35 days later. ACME and Globex both link to the SAML fix on 4.2; the other dev issue has no
+customer promise. ACME starts with a recorded promise. Open the Globex issue’s Kept panel and
+choose **Confirm** on the suggested date (it shows the promised day, e.g. **Confirm Jan 26** for a
+seed on Jan 12) to record the second. If a version already has a sample name (4.2, 4.2.1 or
 4.3), Kept reuses it without changing its date.
 
-**Reset sample** rebuilds the workspace. It deletes the issues and versions tracked as created by
+**Reset sample** rebuilds the workspace with dates counted from the reset day. It deletes the issues and versions tracked as created by
 Kept and removes promises bound to the tracked sample issues, including promises on other tickets
 bound to a sample dev issue. It leaves reused versions alone, refreshes the affected customer
 properties, then seeds again. It does not leave an empty project.
@@ -174,7 +183,7 @@ prompts/       Promise Keeper's agent prompt
 tests/         node --test suites (core, service, actions, permissions, manifest, story)
 scripts/       UI build, offline demo server, eval gates
 review/        offline-only demo shim and review console (never deployed)
-docs/          architecture contract and checkpoint notes
+docs/          architecture contract and screenshots
 ```
 
 ## Privacy
@@ -189,11 +198,11 @@ every scope, product and acceptance decision.
 
 | Tool | Role |
 | --- | --- |
-| **Claude Opus 5.5** (Anthropic), via the pi coding-agent harness | Lead implementer and its subagents: architecture contract, pure core, Forge backend, UI and Promise Line, tests and eval gates, Forge registration and deployment, this README. |
+| **Claude Opus 5.5** (Anthropic), via the pi coding-agent harness | Lead implementer and its subagents: architecture contract, pure core, Forge backend, UI and Promise Line, tests and eval gates, Forge registration and deployment, the initial README, and the fixes after the blind-judge audit. |
 | **Claude Opus 5.5**, **GPT 6.2 Astra**, **Gemini 4** | Independent idea panel: three models proposed and then blind-critiqued candidate entries; Kept ranked first in two of three critiques. |
+| **GPT 6.2 Astra** | Production documentation, screenshot gallery, demo video and submission preparation. |
 | **Gemini 4** | Orchestration: delegating tasks, summarising results, checking gate output. |
-| **GPT 6.2 Astra** | Repository documentation and submission copy. |
-| **Kokoro v1.0** | Local neural text-to-speech for the demo narration. |
+| **Kokoro v1.0** | Local neural text-to-speech for the demo voiceover. |
 
 The agents commit under the entrant's git identity, so `git log` shows one author
 (`kketchup777-cpu`). Generated code is checked by the deterministic gates in `./eval.sh`.

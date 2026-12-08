@@ -199,3 +199,29 @@ test('a customer-project ledger offers its dev projects\' releases to the what-i
   assert.ok(!agent.versions.some((v) => v.id === v42.id));
   await rejects(h.service('support-agent').simulate('SUP', { kind: 'shiftVersion', versionId: v42.id, days: 14 }, 'support-agent'), 'INVALID_VERSION');
 });
+
+test('"If you move it" counts promises that stay slipped or slip further, never calling them on time', async () => {
+  const h = await buildDemoWorld();
+  // Put APP-41 on 4.3 first: ACME and Globex are already 35 days late.
+  await h.world.as('dev-lead').updateIssue('APP-41', { fixVersionIds: [h.world.versionByName('APP', '4.3')!.id] });
+  // A same-day sibling of 4.3 and a later release to compare against.
+  h.world.addVersion({ projectKey: 'APP', name: '4.3.1', releaseDate: '2027-01-19' });
+  h.world.addVersion({ projectKey: 'APP', name: '4.4', releaseDate: '2027-02-02' });
+
+  const p = await h.service('dev-lead').panel('APP-41', 'dev-lead');
+  assert.ok(p.dependents);
+  assert.equal(p.dependents.planVersion?.name, '4.3');
+  const opts = Object.fromEntries(
+    p.dependents.moveOptions.map((o) => [o.version.name, { newlySlipped: o.newlySlipped, worsened: o.worsened, stillSlipped: o.stillSlipped, late: o.late, max: o.maxSlipDays }]),
+  );
+  // Back to 4.2 / 4.2.1: both recover, nothing late.
+  assert.deepEqual(opts['4.2'], { newlySlipped: 0, worsened: 0, stillSlipped: 0, late: 0, max: 0 });
+  assert.deepEqual(opts['4.2.1'], { newlySlipped: 0, worsened: 0, stillSlipped: 0, late: 0, max: 0 });
+  // Same date as today's plan: no new slip, but both promises are STILL 35 days late.
+  assert.deepEqual(opts['4.3.1'], { newlySlipped: 0, worsened: 0, stillSlipped: 2, late: 2, max: 35 });
+  // Later: both slip further (+49d).
+  assert.deepEqual(opts['4.4'], { newlySlipped: 0, worsened: 2, stillSlipped: 0, late: 2, max: 49 });
+  for (const o of p.dependents.moveOptions) {
+    if (o.maxSlipDays > 0) assert.ok(o.late > 0, `${o.version.name} has a slip but would be shown as on time`);
+  }
+});

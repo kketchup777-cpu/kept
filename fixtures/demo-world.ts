@@ -11,7 +11,8 @@
  *                        SUP-19 long-name customer (recorded → APP-44), SUP-21 (recorded → APP-47, unscheduled)
  *   VIP  restricted    — VIP-3 Globex (recorded promise → APP-41)
  *   viewers: support-lead (SUP, VIP, APP; admin SUP), dev-lead (APP, SUP, VIP; admin APP),
- *            dev-contractor (APP, SUP — not VIP), support-agent (SUP only — cannot see the dev side)
+ *            dev-contractor (APP, SUP — not VIP), support-agent (SUP only — cannot see the dev side),
+ *            support-observer (browses SUP, APP but cannot edit issues — may not record or remove promises)
  */
 
 import { FakeJiraWorld, type FakeJiraEvent } from '../src/forge/fake-jira';
@@ -78,6 +79,7 @@ export async function buildDemoWorld(): Promise<KeptHarness> {
   w.addViewer('dev-lead', { browse: ['APP', 'SUP', 'VIP'], admin: ['APP'] });
   w.addViewer('dev-contractor', { browse: ['APP', 'SUP'] });
   w.addViewer('support-agent', { browse: ['SUP'] });
+  w.addViewer('support-observer', { browse: ['SUP', 'APP'], edit: [] });
 
   w.addVersion({ projectKey: 'APP', name: '4.2', releaseDate: '2026-12-15' });
   w.addVersion({ projectKey: 'APP', name: '4.2.1', releaseDate: '2026-12-15' });

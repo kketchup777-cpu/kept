@@ -321,6 +321,14 @@ class ForgeJira implements JiraGateway {
       (d) => (d as { permissions?: Record<string, { havePermission?: boolean }> }).permissions?.[permission]?.havePermission === true,
     );
   }
+
+  async hasIssuePermission(issueKey: string, permission: 'EDIT_ISSUES'): Promise<JiraResult<boolean>> {
+    const r = await this.call(route`/rest/api/3/mypermissions?issueKey=${issueKey}&permissions=${permission}`);
+    return ForgeJira.map(
+      r,
+      (d) => (d as { permissions?: Record<string, { havePermission?: boolean }> }).permissions?.[permission]?.havePermission === true,
+    );
+  }
 }
 
 export function createForgeJira(actor: Actor): JiraGateway {

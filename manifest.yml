@@ -72,9 +72,9 @@ modules:
       name: Check release impact
       function: act-release-impact
       actionVerb: GET
-      description: Read-only. Lists the customer promises that depend on a dev issue, or
-        simulates moving that issue to another version or shifting a version's release date,
-        and returns which customer dates would slip and by how many days.
+      description: Never edits Jira issues, versions, or comments (may refresh Kept's own
+        status property/history on read). Lists the promises that depend on a dev issue, or
+        simulates moving it or shifting a release date, and returns which dates would slip and by how much.
       inputs:
         devIssueKey:
           title: Dev issue key
@@ -111,8 +111,9 @@ modules:
       name: List at-risk promises
       function: act-at-risk
       actionVerb: GET
-      description: Read-only. Lists customer promises in a project that have slipped, have no
-        dated release, or cannot be checked, with exact dates and slip days.
+      description: Never edits Jira issues, versions, or comments (may refresh Kept's own
+        status property/history on read). Lists customer promises in a project that have slipped,
+        have no dated release, or cannot be checked, with exact dates and slip days.
       inputs:
         projectKey:
           title: Project key
@@ -129,9 +130,9 @@ modules:
       name: Draft customer update
       function: act-draft-update
       actionVerb: GET
-      description: Read-only. Returns the exact facts for a customer ticket's promise (promised
-        date, original and current plan, slip days, reason) so the agent can draft an honest
-        customer update.
+      description: Never edits Jira issues, versions, or comments (may refresh Kept's own
+        status property/history on read). Returns a customer ticket's promise facts (promised
+        date, original and current plan, slip days, reason) so the agent can draft an honest update.
       inputs:
         customerIssueKey:
           title: Customer issue key

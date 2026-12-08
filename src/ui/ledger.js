@@ -9,7 +9,7 @@ import { call, openSearch } from './shared/api';
 import { promiseLine, sharedDomain, ticks, positionOf, deltaText } from './shared/promise-line';
 import { formatDay, formatDayLong, formatSlip } from '../core/labels';
 import { addDays, isIsoDate } from '../core/state';
-import { SAMPLE } from '../core/sample';
+import { buildSample, SAMPLE_PREFIX, SAMPLE_PROMISE_OFFSET_DAYS, SAMPLE_SLIP_DAYS } from '../core/sample';
 
 const root = document.getElementById('root');
 let model = null;
@@ -236,12 +236,16 @@ function impactBlock() {
 
 function sampleBlock() {
   const s = model.sample || { present: false, canManage: false };
-  const versions = SAMPLE.versions.map((v) => `${v.name} (${formatDay(v.releaseDate)})`).join(', ');
+  // Dates count from the day you seed: promise, 4.2 and 4.2.1 on today + 14, 4.3 35 days later.
+  const sample = isIsoDate(model.today) ? buildSample(model.today) : null;
+  const versions = sample
+    ? sample.versions.map((v) => `${v.name} (${formatDay(v.releaseDate)})`).join(', ')
+    : `4.2, 4.2.1 (today + ${SAMPLE_PROMISE_OFFSET_DAYS} days) and 4.3 (${SAMPLE_SLIP_DAYS} days later)`;
   return h('section', { class: 'sample', 'aria-label': 'Sample workspace' },
     h('h2', null, s.present ? 'Sample workspace is ready' : 'Try it on sample data'),
     h('p', null, s.present
-      ? `Move the sample dev ticket between ${SAMPLE.versions.map((v) => v.name).join(', ')} in Jira and watch the promises follow. Reset puts every sample date back and removes only what Kept created.`
-      : `Creates versions ${versions}, two customer tickets with promise comments and two dev tickets in this project, all prefixed ${SAMPLE.prefix}.`),
+      ? 'Move the sample dev ticket between 4.2, 4.2.1 and 4.3 in Jira and watch the promises follow. Reset re-creates the sample with dates counted from today and removes only what Kept created.'
+      : `Creates versions ${versions}, two customer tickets with promise comments and two dev tickets in this project, all prefixed ${SAMPLE_PREFIX}. Dates count from today.`),
     s.canManage ? h('div', { class: 'acts' },
       s.present ? null : h('button', { class: 'btn', disabled: Boolean(busy), onclick: () => runSample('seedSample') }, busy === 'seedSample' ? 'Creating…' : 'Seed sample workspace'),
       s.present ? h('button', { class: 'btn secondary', disabled: Boolean(busy), onclick: () => runSample('resetSample') }, busy === 'resetSample' ? 'Resetting…' : 'Reset sample') : null)

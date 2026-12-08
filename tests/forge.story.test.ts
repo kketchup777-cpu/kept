@@ -51,13 +51,13 @@ test('judge story: same-date move is silent, slip is 35, recovery clears JQL, in
   const history = await harness.store.getHistory(promiseId);
   const slipEntry = history.find((e) => e.kind === 'SLIPPED' && e.source === 'issue-event')!;
   assert.equal(slipEntry.transition, '4.2.1 → 4.3');
-  assert.deepEqual(slipEntry.to, { versionName: '4.3', planDate: '2027-01-19' });
+  assert.deepEqual(slipEntry.to, { versionName: '4.3', planDate: '2027-01-26' }); // seeded 2026-12-08: promise Dec 22, 4.3 = +35d
   const sameEntry = history.find((e) => e.kind === 'SAME_DATE_MOVE')!;
   assert.equal(sameEntry.alert, false);
   assert.equal(sameEntry.transition, '4.2 → 4.2.1');
   const versionEntry = history[history.length - 1];
   assert.equal(versionEntry.source, 'version-event');
-  assert.equal(versionEntry.transition, '4.2 Dec 15 → Dec 22');
+  assert.equal(versionEntry.transition, '4.2 Dec 22 → Dec 29');
 });
 
 test('fake Jira emits TWO fixVersions changelog items per move (addition + removal)', async () => {

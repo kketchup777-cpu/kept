@@ -124,3 +124,37 @@ test('removePromise only removes promises held by the issue in context', async (
   assert.equal(await h.store.getPromise(globexPromise), null);
   assert.equal(h.world.property('VIP-3'), undefined, 'no promises left → property deleted, never left as ON_TRACK');
 });
+
+test('a browse-only viewer (no EDIT_ISSUES) can read the panel but cannot record or remove a promise', async () => {
+  const h = await buildDemoWorld();
+  const sup12 = h.world.issueByKeyOrId('SUP-12')!;
+  const [acmePromise] = await h.store.idsByCustomer(sup12.id);
+  const before = structuredClone(h.world.property('SUP-12'));
+  const checksBefore = h.world.calls.get('hasIssuePermission') ?? 0;
+
+  // Reading still works: browse access is enough to see the verdict.
+  const panel = await handlers.getPanel({}, ctxIssue('support-observer', 'SUP-12'), h.depsFor('support-observer'));
+  assert.ok(panel.ok);
+
+  const record = await handlers.recordPromise(
+    { promisedDate: '2026-12-15', devIssueKey: 'APP-41', quoteExcerpt: 'Told Initech the session fix lands Dec 15, 2026 with release 4.2.' },
+    ctxIssue('support-observer', 'SUP-15'),
+    h.depsFor('support-observer'),
+  );
+  assert.deepEqual(record.ok ? null : record.error.code, 'NO_EDIT_PERMISSION');
+  assert.match(record.ok ? '' : record.error.message, /permission to edit/);
+  const sup15 = h.world.issueByKeyOrId('SUP-15')!;
+  assert.deepEqual(await h.store.idsByCustomer(sup15.id), [], 'nothing was recorded');
+  assert.equal(h.world.property('SUP-15'), undefined, 'no property was written');
+
+  const remove = await handlers.removePromise({ id: acmePromise }, ctxIssue('support-observer', 'SUP-12'), h.depsFor('support-observer'));
+  assert.deepEqual(remove.ok ? null : remove.error.code, 'NO_EDIT_PERMISSION');
+  assert.ok(await h.store.getPromise(acmePromise), 'the promise survives');
+  assert.deepEqual(h.world.property('SUP-12'), before);
+
+  // The check is per issue, as the user: an editor on the same ticket succeeds.
+  assert.equal((h.world.calls.get('hasIssuePermission') ?? 0) - checksBefore, 2);
+  const ok = await handlers.removePromise({ id: acmePromise }, ctxIssue('support-lead', 'SUP-12'), h.depsFor('support-lead'));
+  assert.ok(ok.ok, JSON.stringify(ok));
+  assert.equal(await h.store.getPromise(acmePromise), null);
+});

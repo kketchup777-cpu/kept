@@ -90,7 +90,11 @@ export interface PanelModel {
     planVersion: VersionInfo | null;
     visible: DependentRow[];
     restrictedCount: number;
-    moveOptions: Array<{ version: VersionInfo; newlySlipped: number; maxSlipDays: number }>;
+    /**
+     * For each candidate version: promises that would become slipped, slip further, or stay slipped
+     * there (`late` is their sum). `late === 0` is the only case the panel calls "on time".
+     */
+    moveOptions: Array<{ version: VersionInfo; newlySlipped: number; worsened: number; stillSlipped: number; late: number; maxSlipDays: number }>;
   };
   suggestions: Suggestion[];
   linkedIssues: Array<{ key: string; id: string; summary: string; fixVersions: VersionInfo[] }>;
@@ -457,7 +461,7 @@ export class KeptService {
         .sort(byReleaseDate)
         .map((v) => {
           const report = simulateCore(records, plan, { kind: 'moveIssue', devIssueId: issue.id, toVersionId: v.id });
-          return { version: v, newlySlipped: report.newlySlipped.length, maxSlipDays: report.maxSlipDays };
+          return { version: v, ...moveCounts(report), maxSlipDays: report.maxSlipDays };
         });
       dependents = {
         devIssue: { key: issue.key, summary: issue.summary },
@@ -516,6 +520,18 @@ export class KeptService {
 
   /* ---------------------------------------------------------------- record / remove */
 
+  /**
+   * Recording or removing a promise makes the app write the customer ticket's `kept` property, so
+   * the viewer must be allowed to edit that ticket (EDIT_ISSUES, checked as the user). Browse
+   * access alone is not enough; an unreadable answer fails closed.
+   */
+  private async requireEdit(issueKey: string, action: string): Promise<void> {
+    const perm = await this.deps.userJira.hasIssuePermission(issueKey, 'EDIT_ISSUES');
+    if (perm.status !== 'ok' || perm.data !== true) {
+      throw new KeptError('NO_EDIT_PERMISSION', `You can view ${issueKey}, but you need permission to edit it to ${action} it.`);
+    }
+  }
+
   async recordPromise(issueKey: string, accountId: string, input: RecordInput): Promise<{ promise: PromiseRecord; verdict: Verdict; duplicate: boolean }> {
     const promisedDate = typeof input.promisedDate === 'string' ? input.promisedDate.trim() : '';
     if (!isIsoDate(promisedDate)) throw new KeptError('INVALID_DATE', 'promisedDate must be a real calendar date in YYYY-MM-DD form.');
@@ -528,6 +544,7 @@ export class KeptService {
     const customerRes = await this.deps.userJira.getIssue(issueKey);
     if (customerRes.status !== 'ok') throw new KeptError('ISSUE_NOT_VISIBLE', `Issue ${issueKey} is not visible to you.`);
     const customer = customerRes.data;
+    await this.requireEdit(customer.key, 'record a promise on');
 
     const userReader = new DevReader(this.deps.userJira);
     const devRead = await userReader.read(devIssueKey);
@@ -584,6 +601,7 @@ export class KeptService {
     void accountId;
     const customerRes = await this.deps.userJira.getIssue(issueKey);
     if (customerRes.status !== 'ok') throw new KeptError('ISSUE_NOT_VISIBLE', `Issue ${issueKey} is not visible to you.`);
+    await this.requireEdit(customerRes.data.key, 'remove a promise from');
     const env = typeof id === 'string' ? await this.store.getPromise(id) : null;
     // Only promises held by the issue in context can be removed from it.
     if (!env || env.record.customerIssueId !== customerRes.data.id) throw new KeptError('NOT_FOUND', 'No such promise on this issue.');
@@ -796,6 +814,17 @@ export class KeptService {
     else await this.store.deleteMeta('sweep-cursor');
     return { processed: envs.length, repaired: result.reconciled, alerts: result.alerts, done: page.cursor === null };
   }
+}
+
+/**
+ * Counts for one "If you move it" row. A promise already slipped that stays slipped by the same
+ * amount lands in `unchanged`, yet it is still late, so it counts as `stillSlipped`.
+ */
+export function moveCounts(report: ImpactReport): { newlySlipped: number; worsened: number; stillSlipped: number; late: number } {
+  const newlySlipped = report.newlySlipped.length;
+  const worsened = report.worsened.length;
+  const stillSlipped = report.unchanged.filter((r) => r.after.state === 'SLIPPED' || r.after.state === 'UNSCHEDULED').length;
+  return { newlySlipped, worsened, stillSlipped, late: newlySlipped + worsened + stillSlipped };
 }
 
 /* ------------------------------------------------------------------ scenario parsing */

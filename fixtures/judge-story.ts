@@ -9,6 +9,8 @@
  * event handlers wrote — never from a panel read, which would repair a missed event and hide it.
  */
 
+import { addDays } from '../src/core/state';
+import { formatDay } from '../src/core/labels';
 import { seedSample } from '../src/forge/sample';
 import { JQL } from '../src/forge/service';
 import { createHarness, type KeptHarness } from './demo-world';
@@ -115,9 +117,12 @@ export async function runJudgeStory(): Promise<StoryResult> {
   await snap('move dev 4.2.1 → 4.3');
   await move('4.2');
   await snap('move dev 4.3 → 4.2');
-  const r = await user.updateVersion(versionIds['4.2'], { releaseDate: '2026-12-22' });
+  // Sample dates count from the seed day, so the +7 edit is relative to 4.2's live date.
+  const v42Date = h.world.versions.get(versionIds['4.2'])!.releaseDate!;
+  const v42Later = addDays(v42Date, 7);
+  const r = await user.updateVersion(versionIds['4.2'], { releaseDate: v42Later });
   if (r.status !== 'ok') throw new Error(`version edit failed: ${r.status}`);
-  await snap('version 4.2 date +7 (Dec 15 → Dec 22)');
+  await snap(`version 4.2 date +7 (${formatDay(v42Date)} → ${formatDay(v42Later)})`);
 
   return { harness: h, keys, versionIds, steps };
 }

@@ -16,7 +16,7 @@ import { formatDay, formatDayLong, formatSlip } from '../core/labels';
 import { isIsoDate } from '../core/state';
 import type { Scenario } from '../core/impact';
 import { liveUserDeps } from './runtime';
-import { KeptError, KeptService, type KeptDeps, type SimulationModel } from './service';
+import { KeptError, KeptService, moveCounts, type KeptDeps, type SimulationModel } from './service';
 
 export const GROUNDING_RULES =
   'Use only the dates, versions, slip days and issue keys in `facts`. Never invent, estimate or round a date. ' +
@@ -112,6 +112,8 @@ function impactSummary(report: SimulationModel): string {
   const hit = report.newlySlipped.length + report.worsened.length;
   const restricted = report.restrictedCount ? ` (${report.restrictedCount} more promise(s) you cannot view are also in scope)` : '';
   if (report.affected.length === 0 && report.restrictedCount === 0) return `${report.scenarioLabel}: no recorded customer promise depends on this.`;
+  const stillLate = moveCounts(report).stillSlipped;
+  if (hit === 0 && stillLate > 0) return `${report.scenarioLabel}: no customer date gets worse, but ${stillLate} visible customer promise(s) would stay late${restricted}.`;
   if (hit === 0) return `${report.scenarioLabel}: keeps every visible customer promise${restricted}.`;
   const names = [...report.newlySlipped, ...report.worsened].map((r) => `${r.promise.customerIssueKey} (${formatSlip(r.after.slipDays)})`).join(', ');
   const alt = report.safestAlternative?.keepsAll ? ` Safest alternative: ${report.safestAlternative.version.name} (${formatDayLong(report.safestAlternative.version.releaseDate ?? '')}).` : '';
@@ -201,7 +203,7 @@ export async function runCheckReleaseImpact(payload: ActionPayload = {}, context
           plan: plan ? { version: plan.name, date: plan.releaseDate } : null,
           dependents: rows,
           restrictedCount,
-          moveOptions: (deps2?.moveOptions ?? []).map((m) => ({ version: m.version.name, releaseDate: m.version.releaseDate, newlySlipped: m.newlySlipped, maxSlipDays: m.maxSlipDays })),
+          moveOptions: (deps2?.moveOptions ?? []).map((m) => ({ version: m.version.name, releaseDate: m.version.releaseDate, newlySlipped: m.newlySlipped, worsened: m.worsened, stillSlipped: m.stillSlipped, maxSlipDays: m.maxSlipDays })),
         },
         groundingRules: GROUNDING_RULES,
       };

@@ -42,6 +42,7 @@ const VIEWER_LABELS: Record<string, string> = {
   'dev-lead': 'Dev lead (APP admin)',
   'dev-contractor': 'Dev contractor (no VIP access)',
   'support-agent': 'Support agent (SUP only, cannot see APP)',
+  'support-observer': 'Support observer (browse only, cannot edit)',
 };
 
 let harness: KeptHarness = await buildDemoWorld();

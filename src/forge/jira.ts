@@ -129,6 +129,8 @@ export interface JiraGateway {
   getIssueTypes(projectIdOrKey: string): Promise<JiraResult<JiraIssueType[]>>;
   getLinkTypes(): Promise<JiraResult<JiraLinkType[]>>;
   hasProjectPermission(projectKey: string, permission: 'ADMINISTER_PROJECTS'): Promise<JiraResult<boolean>>;
+  /** `GET /rest/api/3/mypermissions?issueKey=…&permissions=…` for the caller on one issue. */
+  hasIssuePermission(issueKey: string, permission: 'EDIT_ISSUES'): Promise<JiraResult<boolean>>;
 }
 
 export function mapHttpFailure(status: number, message?: string): JiraFailure {

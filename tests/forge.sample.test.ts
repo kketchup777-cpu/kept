@@ -9,10 +9,13 @@ import assert from 'node:assert/strict';
 import { createHarness } from '../fixtures/demo-world';
 import { handlers } from '../src/forge/resolvers';
 import { resetSample, seedSample } from '../src/forge/sample';
-import { SAMPLE } from '../src/core/sample';
+import { buildSample } from '../src/core/sample';
 
-function world() {
-  const h = createHarness();
+// The harness's fixed today is 2026-12-08, so the sample promise and 4.2 land on Dec 22.
+const SAMPLE = buildSample('2026-12-08');
+
+function world(today?: string) {
+  const h = createHarness(today ? { today } : {});
   h.world.addProject({ key: 'SBX', name: 'Sandbox' });
   h.world.addViewer('admin', { browse: 'all', admin: ['SBX'] });
   h.world.addViewer('member', { browse: ['SBX'] });
@@ -45,10 +48,10 @@ test('seeding twice creates nothing new and records exactly one promise', async 
   // ACME recorded (bound to 4.2), Globex left as a suggestion.
   const acmePanel = await h.service('admin').panel(first.openIssueKey!, 'admin');
   assert.equal(acmePanel.promises[0].record.boundVersionName, '4.2');
-  assert.equal(acmePanel.promises[0].record.promisedDate, '2026-12-15');
+  assert.equal(acmePanel.promises[0].record.promisedDate, '2026-12-22');
   const globexPanel = await h.service('admin').panel(first.suggestionIssueKey!, 'admin');
   assert.equal(globexPanel.promises.length, 0);
-  assert.equal(globexPanel.suggestions[0].promisedDate, '2026-12-15');
+  assert.equal(globexPanel.suggestions[0].promisedDate, '2026-12-22');
   assert.equal(globexPanel.suggestions[0].version?.name, '4.2');
 });
 
@@ -77,6 +80,52 @@ test('a pre-existing team version named 4.2 is reused and survives reset; reset 
   assert.deepEqual(h.world.property(reset.openIssueKey!), { state: 'ON_TRACK', slipDays: 0, count: 1 });
   assert.equal(h.world.issues.size, 5);
   assert.equal(h.world.versions.size, 3);
+});
+
+test('seeding on 2027-01-12 (judging window) dates 4.2, 4.2.1, ACME and Globex Jan 26 and 4.3 Mar 2', async () => {
+  const h = world('2027-01-12');
+  const seeded = await seedSample(h.depsFor('admin'), 'SBX', 'admin');
+  const date = (name: string) => h.world.versionByName('SBX', name)?.releaseDate;
+  assert.equal(date('4.2'), '2027-01-26');
+  assert.equal(date('4.2.1'), '2027-01-26');
+  assert.equal(date('4.3'), '2027-03-02');
+
+  const acme = await h.service('admin').panel(seeded.openIssueKey!, 'admin');
+  assert.equal(acme.promises[0].record.promisedDate, '2027-01-26');
+  assert.equal(acme.promises[0].verdict.state, 'ON_TRACK');
+  assert.equal(acme.promises[0].verdict.planDate, '2027-01-26');
+
+  const globexIssue = h.world.issueByKeyOrId(seeded.suggestionIssueKey!)!;
+  assert.equal(globexIssue.comments[0].text, 'Told Globex the export fix lands Jan 26, 2027 with release 4.2.');
+  const globex = await h.service('admin').panel(seeded.suggestionIssueKey!, 'admin');
+  assert.equal(globex.suggestions.length, 1);
+  assert.equal(globex.suggestions[0].promisedDate, '2027-01-26');
+  assert.equal(globex.suggestions[0].confidence, 'high');
+  assert.equal(globex.suggestions[0].version?.name, '4.2');
+
+  // Moving the fix to 4.3 is the +35d slip the walkthrough shows.
+  await h.world.as('admin').updateIssue(seeded.created.issues.fix, { fixVersionIds: [seeded.created.versions['4.3']] });
+  assert.deepEqual(h.world.property(seeded.openIssueKey!), { state: 'SLIPPED', slipDays: 35, count: 1 });
+});
+
+test('a repeat seed on a later day keeps the first seed day: no second promise, same dates', async () => {
+  let today = '2027-01-12';
+  const h = createHarness({ today: undefined });
+  h.world.addProject({ key: 'SBX', name: 'Sandbox' });
+  h.world.addViewer('admin', { browse: 'all', admin: ['SBX'] });
+  const deps = () => ({ ...h.depsFor('admin'), today: () => today });
+  const first = await seedSample(deps(), 'SBX', 'admin');
+  today = '2027-01-20';
+  const again = await seedSample(deps(), 'SBX', 'admin');
+  assert.equal(again.promises, 1);
+  assert.deepEqual(again.newlyCreated, { versions: 0, issues: 0, links: 0, comments: 0 });
+  assert.equal(h.world.versionByName('SBX', '4.2')?.releaseDate, '2027-01-26');
+  // Reset starts the clock again from the reset day.
+  const reset = await resetSample(deps(), 'SBX', 'admin');
+  assert.equal(h.world.versionByName('SBX', '4.2')?.releaseDate, '2027-02-03');
+  assert.equal(h.world.versionByName('SBX', '4.3')?.releaseDate, '2027-03-10');
+  assert.equal(reset.promises, 1);
+  assert.notEqual(reset.openIssueKey, first.openIssueKey);
 });
 
 test('non-admins cannot seed or reset (checked as the user), and nothing is created', async () => {
