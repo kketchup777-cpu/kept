@@ -43,7 +43,7 @@ before they move it.
 
 ## Screenshots (Live Production Jira + Rovo)
 
-Captured in Jira Software on Production v2.0.0. The ring marks the day promised to the customer;
+Captured in Jira Software on Production (`v2.0.0` / `v2.1.0`). The ring marks the day promised to the customer;
 the post marks the current release date. Select an image for the full-size capture.
 
 | The release moved | Before the next move |
@@ -66,7 +66,7 @@ Also pictured: [the ledger before the move](docs/img/ledger-ontrack.png) and
 
 ## Demo video
 
-Video link pending upload. <!-- YOUTUBE_URL_TBD -->
+Watch the 2:45 live walkthrough on YouTube: [https://youtu.be/yJd9CvcjeDY](https://youtu.be/yJd9CvcjeDY)
 
 ## What's in the app
 
