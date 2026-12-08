@@ -1,13 +1,7 @@
-# Kept — architecture contract (shared by all workers)
+# Kept architecture contract
 
-Repo: /Users/user/Projects/Hackerthon/winter-2026-2027/projects/codegeist2026-kept/repo (git `main`, no commits yet; do NOT commit — the lead commits).
-Product: "Kept — Every customer date, bound to the Jira plan it depends on". Forge app, Jira only.
-
-Read-only references you may READ (never edit, never deploy): SpecFence repo at
-/Users/user/Projects/Hackerthon/winter-2026-2027/projects/codegeist2026/repo (patterns: scripts/resolve-ts.mjs,
-scripts/ts-extension-hooks.mjs, scripts/check-forge-lint.ts, scripts/check-no-egress.ts, scripts/build-ui.mjs,
-src/forge/identity.ts, src/forge/actions.ts, src/forge/resolvers.ts, eval.sh) and the K1 spike
-../spike-k1/ (manifest.yml, src/*.js) + ../SPIKE_K1.md (live-verified lessons).
+Kept is a Jira Cloud app built on Forge. The contract below covers the verdict rules, the Jira
+properties and storage they depend on, and the interfaces used by the app and its tests.
 
 ## Hard rules
 - No `remotes`, no `permissions.external`, no external URLs/CDNs, no LLM calls. Scopes exactly:
@@ -140,5 +134,6 @@ labels.ts — formatting helpers shared by UI + agent: `formatDay('2026-12-15') 
     sample: { present: boolean; canManage: boolean }, jql: {...}, computedAt }
   The ledger lists promises whose CUSTOMER issue is in this project OR whose DEV issue is in this project; customers the viewer cannot browse are counted only.
 - `simulate({ scenario })` → ImpactReport (customer rows the viewer cannot browse replaced by count `restrictedCount`).
-- `seedSample({})` / `resetSample({})` → { created: {...keys}, promises: n } — idempotent; reset restores dates/moves and removes only app-created items.
+- `seedSample({})` returns the sample issue keys, version IDs and promise count. It reuses matching versions without editing their dates.
+- `resetSample({})` deletes tracked app-created issues and versions, removes promises bound to the tracked sample issues and refreshes affected non-sample customer properties. It clears sample metadata, seeds again and returns the seed result plus removal counts.
 Demo server exposes the same functions at POST /__resolver/<name> plus POST /__demo/<op> for simulated Jira edits.

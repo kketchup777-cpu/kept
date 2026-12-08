@@ -5,6 +5,17 @@
 Kept is an Atlassian Forge app for Jira, built for Codegeist 2026 (Apps for Business Teams, and
 Best Agents with Rovo).
 
+## Install on your Jira Cloud site
+
+[**Install Kept for Jira Cloud**][install] using Atlassian’s Production sharing link. A site admin
+installs the app; a project admin can then open **Kept ledger → Seed sample workspace** in a Jira
+Software project. Use a fresh test project to get the dates shown below.
+
+Production `v2.0.0` is eligible for **Runs on Atlassian**. Forge App ID:
+`ari:cloud:ecosystem::app/b5b0b93d-a601-4801-9c97-c122f8051dac`.
+
+[install]: https://developer.atlassian.com/console/install/b5b0b93d-a601-4801-9c97-c122f8051dac?signature=AYABePsYxzNHNP6VPvc85xWeJ%2BYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB1G7xQ6kndzzTQzL7w7Dn2QAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDLu86I5c4FY5x1BXagIBEIA7dkPiEdpmiwRtQ4C5eMJVO6%2BcA2vFMMUPFP4NErlizHLrvkNytv1wng5bI8EnXEp7oJcmuQCjyrDmydkAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGsGdetSOZ9pkgpwB0heb7DAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM%2F7Sc4PxZEzyXkalGAgEQgDtwC8cTUVEzEbjlu4qkc6dMrZhQ5ujBx6ZProvD9V4zKuGN37e2BIZBo%2BBcP4mnFZU59NbAlShwsjlwzwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEASeYYqVohSyGTtB%2FAFkREIwAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwnEJE%2FJ4JsOav5bnICARCAO%2F%2Ff4ERD4z0EnjqAhpQVgo5Vte44ryGQHeR7982hjgO2T1RApY0CYPEF%2FPNtvQuru2BOQGPpTuNR9j0qAgAAAAAMAAAQAAAAAAAAAAAAAAAAAFXEMRRYOM9Ngcm0oQpHCzH%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLAWsUzzs5pnCPi92CYoi08IyqOeY20PAy0w3ioxU23UxOwkPAm37J5xodt5a1r9CNMVChtobf8Iwl8b6qnqPfxmNI%3D&product=jira
+
 ## The problem
 
 A support agent tells a customer "the fix ships in 4.2, by December 15". The date goes into a
@@ -24,6 +35,33 @@ has to ship. From then on it checks the promise against the dev issue's live Fix
 A move that keeps the same date (4.2 → 4.2.1, both Dec 15) is recorded but stays silent. Only
 real slips raise an alert. Developers see the dependent customer dates on the dev issue itself,
 before they move it.
+
+## Screenshots (Live Production Jira + Rovo)
+
+Captured in Jira Software on Production v2.0.0. The ring marks the day promised to the customer;
+the post marks the current release date. Select an image for the full-size capture.
+
+| The release moved | Before the next move |
+| --- | --- |
+| [![Ledger showing ACME and Globex 35 days past their promised date](docs/img/ledger-slipped.png)](docs/img/ledger-slipped.png) | [![Promise Keeper comparing two Fix Versions and a ten-day delay](docs/img/rovo-preventive-oracle.png)](docs/img/rovo-preventive-oracle.png) |
+| Both customers were promised Dec 15. Moving the fix to 4.3 puts delivery on Jan 19. | Rovo identifies 4.2.1 as the option that keeps both dates. |
+
+| From a customer comment | A move that stays silent |
+| --- | --- |
+| [![Globex comment with the Confirm Dec 15 button](docs/img/comment-suggestion.png)](docs/img/comment-suggestion.png) | [![ACME issue panel showing Same date · silent](docs/img/samedate-silent.png)](docs/img/samedate-silent.png) |
+| The agent can check the quoted text before recording the date. | Moving from 4.2 to 4.2.1 changes the version name but leaves the customer date intact. |
+
+| Find the affected tickets | Tell the customer |
+| --- | --- |
+| [![Jira search returning the two slipped customer tickets](docs/img/jql-slipped-search.png)](docs/img/jql-slipped-search.png) | [![Promise Keeper drafting an update for ACME from the slipped dates](docs/img/rovo-customer-draft.png)](docs/img/rovo-customer-draft.png) |
+| The same two tickets appear in native Jira search. | Rovo drafts the update for review. It doesn't send it. |
+
+Also pictured: [the ledger before the move](docs/img/ledger-ontrack.png) and
+[the 35-day gap on ACME’s own ticket](docs/img/customer-slipped.png).
+
+## Demo video
+
+Video link pending upload. <!-- YOUTUBE_URL_TBD -->
 
 ## What's in the app
 
@@ -64,12 +102,13 @@ or Teamwork Graph scopes, no `remotes`, no `permissions.external`.
 The design follows a live spike (K1) we ran on a separate throwaway Forge app before writing
 Kept:
 
-- **Recompute on every read.** In K1 the first Jira event after install never arrived. So every
+- **Recompute on every read.** In K1 we saw no event for the first Fix Version move after install. Every
   panel, ledger and agent read re-fetches the dev issue and its versions and computes the verdict
   live. Events and the hourly sweep only keep the searchable property fresh. Kept does not promise
   an event-delivery time.
 - **Exact event names.** `avi:jira:updated:version` fires on an in-place release-date edit. The
-  inverted spelling `avi:jira:version:updated` passes `forge lint` but never fires.
+  inverted spelling `avi:jira:version:updated` also passed `forge lint`, but was absent from the
+  event catalogue; we did not deploy it.
 - **Changelogs are only labels.** Jira sends two `fixVersions` items per move (an add and a
   remove). Kept uses them for the "4.2.1 → 4.3" text and always re-reads the current Fix Versions.
 - **`src/core` is pure.** No I/O, clock or randomness; "today" is passed in. A gate in `eval.sh`
@@ -80,28 +119,27 @@ resolver shapes).
 
 ## Status
 
-Last updated 2026-12-09.
+Verified 2026-12-08. The live walkthrough used the `KEPT` project on `one-atlas-vfan.atlassian.net`.
+Issue keys below are from that run; Jira assigns new keys on another site or after a reset.
 
-| Area | State | Evidence |
-| --- | --- | --- |
-| Verdict core, comment parser, what-if | Done, verified offline | `./eval.sh` 9/9 gates, 117 unit and integration tests |
-| Event handling, sweep, JQL property | Done, verified offline against a fake Jira that emits Jira-shaped events | "Judge story" gate: 6 steps (on track → silent same-date move → +35d slip → back → +7d in-place date edit), states, alerts and JQL results |
-| Issue panel, ledger, what-if, Record promise | Done, rendered offline at 1440, 760 and 390 px | Offline demo server (below); real-browser walk through Record promise |
-| `forge lint` | 0 errors, 0 warnings | `eval.sh` runs the real CLI |
-| Zero external egress | Verified statically | `eval.sh` scans `src/`, `prompts/` and the deployed UI bundles |
-| Forge app registered and deployed | `development` v2.0.0 | App ID `b5b0b93d-a601-4801-9c97-c122f8051dac` |
-| Runs on Atlassian | Eligible (`development` v2.0.0) | `forge eligibility -e development` |
-| Installed | `development` on `specfence-dev.atlassian.net` and `one-atlas-vfan.atlassian.net` (Jira), both "Up-to-date" | `forge install list` |
-| Live Jira walkthrough (panel, ledger, seeder, events, JQL) | **Deployed to dev; live UI verification next** | K1 verified the events, the JQL index and recompute-on-read on a separate spike app, not on this build |
-| Promise Keeper in Rovo | **Deployed to dev; live UI verification next** | Actions are unit-tested offline |
-| Production deployment | Not deployed | |
-| Jira Service Management portals | Not tested | K1 confirmed standard Jira Software projects only |
-| Jira dark theme | Not supported; Kept renders light | |
+| Check | Result |
+| --- | --- |
+| Deployment & distribution | `forge deploy -e production` deployed **v2.0.0**. `forge eligibility -e production` confirmed **Runs on Atlassian** eligibility. [Production sharing link][install] generated. |
+| Installations | Production only on both Jira Cloud test sites: `one-atlas-vfan.atlassian.net` and `specfence-dev.atlassian.net`. |
+| Sample workspace & issue panels | One-click seed and reset verified. **Confirm Dec 15** recorded Globex’s comment suggestion. The dev panel on `KEPT-11` showed both dependent dates and warned what moving the fix would do. |
+| Same-date move | `4.2 → 4.2.1`: **Same date · silent**, 0 alerts; the slipped-ticket query returned `[]`. |
+| Slip | `4.2.1 → 4.3`: crimson Promise Lines, **+35d**, 2 alerts. Native JQL `project = KEPT AND issue.property[kept].state = "SLIPPED"` returned `["KEPT-10","KEPT-9"]`. |
+| Revert | `4.3 → 4.2` put both promises back on track; the same query returned `[]`. |
+| Date edit & reconciliation | Editing the release date in place produced a +7d slip via `avi:jira:updated:version`. The hourly scheduled sweep (`kept-sweep`) also ran. |
+| Promise Keeper in live Rovo | `list-at-risk-promises` found the two customers; `draft-customer-update` drafted ACME’s update. In one turn, `check-release-impact` compared a move to 4.3 (+35d), a move to 4.2.1 (same date), and a 10-day delay to 4.2 (+10d). |
+| Production logs | 0 errors in `forge logs -e production` for the walkthrough. |
+| Repository checks | `./eval.sh`: 9/9 gates, including 117 tests, a Jira event replay, type checks, UI build, external egress scan and real `forge lint` (0 errors, 0 warnings). |
+| Coverage limits | Verified in Jira Software projects. Jira Service Management portals are untested. Kept renders in light theme only. |
 
 ## Run it
 
-Requirements: Node 22.6 or newer (Node 22 or 24 for the Forge CLI), and `@forge/cli` for
-deployment.
+Use Node 22.6 or newer. The lint gate also needs `@forge/cli` on Node 22 or 24; the local demo
+does not need Forge credentials.
 
 ```bash
 npm install
@@ -113,23 +151,18 @@ The demo serves a review console at `/`, and the two surfaces at
 `panel.html?issue=SUP-12&viewer=support-lead` and `ledger.html?project=APP&viewer=dev-lead`.
 The demo's "today" is fixed at 2026-12-08.
 
-Deploy to your own site:
+### What the sample changes
 
-```bash
-forge register Kept             # writes a new app id into manifest.yml
-npm run build:ui
-forge lint
-forge deploy -e development
-forge install --site <your-site>.atlassian.net --product jira -e development
-```
+**Seed sample workspace** sets up two customer issues, two dev issues and three versions in your
+project. ACME and Globex both link to the SAML fix on 4.2; the other dev issue has no customer
+promise. ACME starts with a recorded promise. Open the Globex issue’s Kept panel and choose
+**Confirm Dec 15** to record the second. If a version already has a sample name (4.2, 4.2.1 or
+4.3), Kept reuses it without changing its date.
 
-Then open a Jira Software project you administer, go to **Kept ledger** in the project
-sidebar, and choose **Seed sample workspace**. It creates versions 4.2, 4.2.1 and 4.3 (or reuses
-versions with those names), two customer tickets (ACME and Globex, each with a comment quoting a
-date), a dev ticket on 4.2 linked to both, and an unlinked distractor dev ticket on 4.3. Created
-items are marked `[Kept sample]`. It records ACME's promise and leaves Globex's comment as a
-suggestion to confirm in the panel. **Reset sample** puts the dates back and removes only what
-Kept created.
+**Reset sample** rebuilds the workspace. It deletes the issues and versions tracked as created by
+Kept and removes promises bound to the tracked sample issues, including promises on other tickets
+bound to a sample dev issue. It leaves reused versions alone, refreshes the affected customer
+properties, then seeds again. It does not leave an empty project.
 
 ## Repository layout
 
@@ -159,11 +192,13 @@ every scope, product and acceptance decision.
 | **Claude Opus 5.5** (Anthropic), via the pi coding-agent harness | Lead implementer and its subagents: architecture contract, pure core, Forge backend, UI and Promise Line, tests and eval gates, Forge registration and deployment, this README. |
 | **Claude Opus 5.5**, **GPT 6.2 Astra**, **Gemini 4** | Independent idea panel: three models proposed and then blind-critiqued candidate entries; Kept ranked first in two of three critiques. |
 | **Gemini 4** | Orchestration: delegating tasks, summarising results, checking gate output. |
+| **GPT 6.2 Astra** | Repository documentation and submission copy. |
+| **Kokoro v1.0** | Local neural text-to-speech for the demo narration. |
 
 The agents commit under the entrant's git identity, so `git log` shows one author
 (`kketchup777-cpu`). Generated code is checked by the deterministic gates in `./eval.sh`.
 
-At runtime Kept calls no model. Verdicts are computed in plain TypeScript inside Forge functions.
+Kept’s Forge functions make no runtime AI calls. They compute verdicts in plain TypeScript.
 Promise Keeper's conversation runs on Atlassian Rovo; Kept's three actions only return facts
 computed by that code.
 

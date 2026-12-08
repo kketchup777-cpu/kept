@@ -1,4 +1,7 @@
-# Checkpoint — 2026-12-09 (registered, deployed to development, installed; live UI not yet verified)
+# Development checkpoint (archived)
+
+This note records the development build before the Production walkthrough. For the current
+installation link and the results from Production v2.0.0, see [Status](../README.md#status).
 
 State: `./eval.sh` → 9 passed, 0 failed, 0 skipped on Node 22.23 and Node 26.14 (117 tests, judge
 story through Jira-shaped events, strict tsc, core purity, manifest K1 invariants, UI build, zero
@@ -7,7 +10,7 @@ egress, real `forge lint` 0 errors / 0 warnings, now linted in place against the
 Forge: app `Kept`, id `b5b0b93d-a601-4801-9c97-c122f8051dac` (developer space `specfence-dev`).
 `development` v2.0.0 deployed; `forge eligibility -e development` → eligible for Runs on Atlassian.
 Installed (development, Jira) on `specfence-dev.atlassian.net` and `one-atlas-vfan.atlassian.net`,
-both "Up-to-date". Staging and production are not deployed.
+both "Up-to-date". At this checkpoint neither staging nor production had been deployed.
 
 Run: `npm install`, `./eval.sh`, `npm run serve:demo` → http://127.0.0.1:4417/ (review console;
 `panel.html?issue=SUP-12&viewer=support-lead`, `ledger.html?project=APP&viewer=dev-lead`).
@@ -28,7 +31,7 @@ Fixed in this step:
 - `node --test tests/` fails on Node 22 (directory import); tests now run with a quoted glob and
   the spec reporter.
 
-Next:
+Follow-up planned at that checkpoint:
 1. Live checks through Aside on a scratch project (never `PAY`): seed, panel, same-date move
    stays silent, +35d slip, in-place version date edit, JQL `issue.property[kept].state =
    "SLIPPED"`, iframe height, "Open in search", and the three Rovo actions in Promise Keeper on
