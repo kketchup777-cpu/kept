@@ -41,28 +41,26 @@ A move that keeps the same date (4.2 → 4.2.1, both on the promised day) is rec
 real slips raise an alert. Developers see the dependent customer dates on the dev issue itself,
 before they move it.
 
-## Screenshots (Live Production Jira + Rovo)
+## Screenshots (Live Production Jira + JSM + Rovo)
 
-Captured in Jira Software on Production (`v2.0.0` / `v2.1.0`). The ring marks the day promised to the customer;
-the post marks the current release date. Select an image for the full-size capture.
+Captured in English Jira Cloud on Production `v2.1.0` (`KEPT` Jira Software project with relative dates Dec 22 / Jan 26, plus live Jira Service Management agent view on `ENGS-29`). The ring marks the day promised to the customer; the post marks the current release date. Select an image for the full-size capture.
 
-| The release moved | Before the next move |
+| The release moved | Before you move the dev ticket |
 | --- | --- |
-| [![Ledger showing ACME and Globex 35 days past their promised date](docs/img/ledger-slipped.png)](docs/img/ledger-slipped.png) | [![Promise Keeper comparing two Fix Versions and a ten-day delay](docs/img/rovo-preventive-oracle.png)](docs/img/rovo-preventive-oracle.png) |
-| Both customers were promised Dec 15 (sample seeded Dec 8). Moving the fix to 4.3 puts delivery on Jan 19, 35 days late. | Rovo identifies 4.2.1 as the option that keeps both dates. |
+| [![Ledger showing ACME 35 days past the promised date](docs/img/ledger-slipped.png)](docs/img/ledger-slipped.png) | [![Dev ticket panel warning before moving KEPT-15 from 4.2.1 to 4.3](docs/img/dev-panel-warning.png)](docs/img/dev-panel-warning.png) |
+| Moving `KEPT-15` to 4.3 shifts delivery from Dec 22 to Jan 26, **+35d** late. | Engineers see which customer dates break *before* changing Fix Version. |
 
-| From a customer comment | A move that stays silent |
+| A move that stays silent | Live Jira Service Management (JSM) |
 | --- | --- |
-| [![Globex comment with the Confirm Dec 15 button](docs/img/comment-suggestion.png)](docs/img/comment-suggestion.png) | [![ACME issue panel showing Same date · silent](docs/img/samedate-silent.png)](docs/img/samedate-silent.png) |
-| The agent can check the quoted text before recording the date. | Moving from 4.2 to 4.2.1 changes the version name but leaves the customer date intact. |
+| [![ACME issue panel showing Same date · silent](docs/img/samedate-silent.png)](docs/img/samedate-silent.png) | [![Kept panel running live on a JSM Service Request beside SLAs and Reply to customer](docs/img/jsm-panel-live.png)](docs/img/jsm-panel-live.png) |
+| Moving `4.2 → 4.2.1` keeps Dec 22 intact: recorded quietly, zero new alert. | Verified live on JSM `service_desk` request `ENGS-29` beside SLAs and customer replies. |
 
-| Find the affected tickets | Tell the customer |
+| Find slipped tickets via native JQL | Promise Keeper in Rovo |
 | --- | --- |
-| [![Jira search returning the two slipped customer tickets](docs/img/jql-slipped-search.png)](docs/img/jql-slipped-search.png) | [![Promise Keeper drafting an update for ACME from the slipped dates](docs/img/rovo-customer-draft.png)](docs/img/rovo-customer-draft.png) |
-| The same two tickets appear in native Jira search. | Rovo drafts the update for review. It doesn't send it. |
+| [![Jira search returning slipped customer ticket KEPT-13](docs/img/jql-slipped-search.png)](docs/img/jql-slipped-search.png) | [![Promise Keeper comparing two Fix Versions and a ten-day delay](docs/img/rovo-preventive-oracle.png)](docs/img/rovo-preventive-oracle.png) |
+| Ordinary Jira search filters on `issue.property[kept].state = "SLIPPED"`. | Rovo compares 4.2.1 (safe), 4.2 +10d, and 4.3 (+35d) in one turn. |
 
-Also pictured: [the ledger before the move](docs/img/ledger-ontrack.png) and
-[the 35-day gap on ACME’s own ticket](docs/img/customer-slipped.png).
+Also pictured: [ACME's slipped customer panel](docs/img/customer-slipped.png), [comment date suggestion (`Confirm`)](docs/img/comment-suggestion.png), [Rovo customer update draft](docs/img/rovo-customer-draft.png), and [the ledger on track](docs/img/ledger-ontrack.png).
 
 ## Demo video
 
@@ -141,7 +139,7 @@ Issue keys below are from that run; Jira assigns new keys on another site or aft
 | Promise Keeper in live Rovo | `list-at-risk-promises` found the two customers; `draft-customer-update` drafted ACME’s update. In one turn, `check-release-impact` compared a move to 4.3 (+35d), a move to 4.2.1 (same date), and a 10-day delay to 4.2 (+10d). |
 | Production logs | 0 errors in `forge logs -e production` for the walkthrough. |
 | Repository checks | `./eval.sh`: 9/9 gates, including 123 tests, a Jira event replay, type checks, UI build, external egress scan and real `forge lint` (0 errors, 0 warnings). |
-| Coverage limits | Verified in Jira Software projects. Jira Service Management portals are untested. Kept renders in light theme only. |
+| Coverage & JSM | Verified live in both Jira Software (`KEPT`) and Jira Service Management agent views (`ENGS-29`, `service_desk` request with SLAs and Reply to customer; [capture](docs/img/jsm-panel-live.png)). External JSM customer-facing portal views are outside this app's scope. Kept renders in light theme only. |
 
 ## Run it
 
