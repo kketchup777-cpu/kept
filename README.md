@@ -13,8 +13,9 @@ Software project. Use a fresh test project.
 
 Sample dates are computed relative to the day you click **Seed sample workspace**: both customers
 are promised that day + 14, versions 4.2 and 4.2.1 ship on that same day, and 4.3 ships 35 days
-later. Our screenshots were captured on Dec 8, 2026, so they show Dec 15 and Jan 19. Your dates
-will differ, but the gaps are the same: 4.2.1 lands on the promised day and 4.3 is **+35d**.
+later. Our Production `v2.1.0` gallery screenshots were captured on Dec 9, 2026, so they show Dec 23
+and Jan 27 (the 2:45 demo video was recorded on Dec 8 before `v2.1.0` and shows Dec 15 and Jan 19).
+Your dates will differ, but the gaps are the same: 4.2.1 lands on the promised day and 4.3 is **+35d**.
 
 Production `v2.1.0` is eligible for **Runs on Atlassian**. Forge App ID:
 `ari:cloud:ecosystem::app/b5b0b93d-a601-4801-9c97-c122f8051dac`.
@@ -43,24 +44,24 @@ before they move it.
 
 ## Screenshots (Live Production Jira + JSM + Rovo)
 
-Captured in English Jira Cloud on Production `v2.1.0` (`KEPT` Jira Software project with relative dates Dec 22 / Jan 26, plus live Jira Service Management agent view on `ENGS-29`). The ring marks the day promised to the customer; the post marks the current release date. Select an image for the full-size capture.
+Captured in English Jira Cloud on Production `v2.1.0` on Dec 9, 2026 (`KEPT` Jira Software project with relative dates Dec 23 / Jan 27 across two customers — ACME `KEPT-17` and Globex `KEPT-18`, both bound to dev fix `KEPT-19` — plus a live cross-project promise recorded on JSM `service_desk` request `ENGS-29`). The ring marks the day promised to the customer; the post marks the current release date. Select an image for the full-size capture.
 
 | The release moved | Before you move the dev ticket |
 | --- | --- |
-| [![Ledger showing ACME 35 days past the promised date](docs/img/ledger-slipped.png)](docs/img/ledger-slipped.png) | [![Dev ticket panel warning before moving KEPT-15 from 4.2.1 to 4.3](docs/img/dev-panel-warning.png)](docs/img/dev-panel-warning.png) |
-| Moving `KEPT-15` to 4.3 shifts delivery from Dec 22 to Jan 26, **+35d** late. | Engineers see which customer dates break *before* changing Fix Version. |
+| [![Ledger showing ACME and Globex 35 days past the promised date](docs/img/ledger-slipped.png)](docs/img/ledger-slipped.png) | [![Dev ticket panel warning before moving KEPT-19 from 4.2 to 4.3](docs/img/dev-panel-warning.png)](docs/img/dev-panel-warning.png) |
+| Moving `KEPT-19` to 4.3 shifts both ACME (`KEPT-17`) and Globex (`KEPT-18`) from Dec 23 to Jan 27, **+35d** late. | Engineers see both dependent customer dates (ACME and Globex) *before* changing Fix Version on `KEPT-19`. |
 
-| A move that stays silent | Live Jira Service Management (JSM) |
+| A move that stays silent | Live cross-project Jira Service Management (JSM) |
 | --- | --- |
-| [![ACME issue panel showing Same date · silent](docs/img/samedate-silent.png)](docs/img/samedate-silent.png) | [![Kept panel running live on a JSM Service Request beside SLAs and Reply to customer](docs/img/jsm-panel-live.png)](docs/img/jsm-panel-live.png) |
-| Moving `4.2 → 4.2.1` keeps Dec 22 intact: recorded quietly, zero new alert. | Verified live on JSM `service_desk` request `ENGS-29` beside SLAs and customer replies. |
+| [![ACME issue panel showing Same date · silent with No alerts recorded](docs/img/samedate-silent.png)](docs/img/samedate-silent.png) | [![Kept panel running live on JSM Service Request ENGS-29 with a +35d Promise Line bound to KEPT-19 beside SLAs](docs/img/jsm-panel-live.png)](docs/img/jsm-panel-live.png) |
+| Moving `4.2 → 4.2.1` keeps Dec 23 intact: recorded quietly as **Same date · silent**, **No alerts recorded**. | Real cross-project promise recorded on JSM `service_desk` request `ENGS-29` against dev ticket `KEPT-19`, rendering a live **+35d** Promise Line beside SLAs. |
 
 | Find slipped tickets via native JQL | Promise Keeper in Rovo |
 | --- | --- |
-| [![Jira search returning slipped customer ticket KEPT-13](docs/img/jql-slipped-search.png)](docs/img/jql-slipped-search.png) | [![Promise Keeper comparing two Fix Versions and a ten-day delay](docs/img/rovo-preventive-oracle.png)](docs/img/rovo-preventive-oracle.png) |
-| Ordinary Jira search filters on `issue.property[kept].state = "SLIPPED"`. | Rovo compares 4.2.1 (safe), 4.2 +10d, and 4.3 (+35d) in one turn. |
+| [![Jira search returning both slipped customer tickets KEPT-17 and KEPT-18](docs/img/jql-slipped-search.png)](docs/img/jql-slipped-search.png) | [![Promise Keeper comparing two Fix Versions and a ten-day delay](docs/img/rovo-preventive-oracle.png)](docs/img/rovo-preventive-oracle.png) |
+| Ordinary Jira search filters on `issue.property[kept].state = "SLIPPED"` and returns both `KEPT-17` and `KEPT-18`. | Rovo compares 4.2.1 (safe), 4.2 +10d, and 4.3 (+35d) in one turn. |
 
-Also pictured: [ACME's slipped customer panel](docs/img/customer-slipped.png), [comment date suggestion (`Confirm`)](docs/img/comment-suggestion.png), [Rovo customer update draft](docs/img/rovo-customer-draft.png), and [the ledger on track](docs/img/ledger-ontrack.png).
+Also pictured: [ACME's slipped customer panel](docs/img/customer-slipped.png), [Globex comment date suggestion (`Confirm Dec 23`)](docs/img/comment-suggestion.png), [Rovo customer update draft](docs/img/rovo-customer-draft.png), and [the 2-customer ledger on track](docs/img/ledger-ontrack.png).
 
 ## Demo video
 
@@ -124,22 +125,21 @@ resolver shapes).
 
 ## Status
 
-Verified 2026-12-08. The live walkthrough used the `KEPT` project on `one-atlas-vfan.atlassian.net`.
-Issue keys below are from that run; Jira assigns new keys on another site or after a reset.
+Verified live on Production `v2.1.0` on 2026-12-09 in the `KEPT` project (`KEPT-17` ACME, `KEPT-18` Globex, `KEPT-19` SAML fix, dates Dec 23 / Jan 27) and cross-project on JSM `ENGS-29` on `one-atlas-vfan.atlassian.net`. The Dec 8 walkthrough and demo video ran on `v2.0.0` with pre-reset keys (`KEPT-9/10/11`, Dec 15 / Jan 19). Jira assigns new keys on another site or after a reset.
 
 | Check | Result |
 | --- | --- |
-| Deployment & distribution | The walkthrough ran on **v2.0.0**. On 2026-12-09 `forge deploy -e production` deployed **v2.1.0** (relative sample dates, Edit Issues check, two-step Remove, same scopes) and `forge eligibility -e production` confirmed **Runs on Atlassian** eligibility for it. Both installations upgraded without a new consent. [Production sharing link][install] unchanged. |
+| Deployment & distribution | Production **v2.1.0** (relative sample dates, Edit Issues check, two-step Remove, same 4 scopes) deployed via `forge deploy -e production`; `forge eligibility -e production` confirmed **Runs on Atlassian** eligibility. Both installations upgraded without a new consent; [Production sharing link][install] unchanged. |
 | Installations | Production only on both Jira Cloud test sites: `one-atlas-vfan.atlassian.net` and `specfence-dev.atlassian.net`. |
-| Sample workspace & issue panels | One-click seed and reset verified. **Confirm Dec 15** recorded Globex’s comment suggestion. The dev panel on `KEPT-11` showed both dependent dates and warned what moving the fix would do. |
-| Same-date move | `4.2 → 4.2.1`: **Same date · silent**, 0 alerts; the slipped-ticket query returned `[]`. |
-| Slip | `4.2.1 → 4.3`: crimson Promise Lines, **+35d**, 2 alerts. Native JQL `project = KEPT AND issue.property[kept].state = "SLIPPED"` returned `["KEPT-10","KEPT-9"]`. |
+| Sample workspace & issue panels | One-click seed and **Reset sample** verified on `v2.1.0`. **Confirm Dec 23** recorded Globex’s comment suggestion on `KEPT-18`. The dev panel on `KEPT-19` showed both dependent customer dates (`KEPT-17`, `KEPT-18`) and warned before moving Fix Version (`4.2.1` safe, `4.3` 2 would slip up to +35d). |
+| Same-date move | `4.2 → 4.2.1`: **Same date · silent**, **No alerts recorded**; the slipped-ticket query returned `[]` ([capture](docs/img/samedate-silent.png)). |
+| Slip | `4.2.1 → 4.3`: two crimson Promise Lines on one shared ledger axis, **+35d** (`Dec 23 → Jan 27`), 2 alerts ([ledger](docs/img/ledger-slipped.png)). Native JQL `project = KEPT AND issue.property[kept].state = "SLIPPED"` returned both `KEPT-18` and `KEPT-17` ([search](docs/img/jql-slipped-search.png)). |
 | Revert | `4.3 → 4.2` put both promises back on track; the same query returned `[]`. |
 | Date edit & reconciliation | Editing the release date in place produced a +7d slip via `avi:jira:updated:version`. The hourly scheduled sweep (`kept-sweep`) also ran. |
-| Promise Keeper in live Rovo | `list-at-risk-promises` found the two customers; `draft-customer-update` drafted ACME’s update. In one turn, `check-release-impact` compared a move to 4.3 (+35d), a move to 4.2.1 (same date), and a 10-day delay to 4.2 (+10d). |
-| Production logs | 0 errors in `forge logs -e production` for the walkthrough. |
+| Promise Keeper in live Rovo | Verified live on `v2.0.0` (Dec 8, pre-reset keys `KEPT-9/10/11`): `list-at-risk-promises` found both customers; `draft-customer-update` drafted ACME’s update; `check-release-impact` compared 4.3 (+35d), 4.2.1 (same date), and a 10-day delay to 4.2 (+10d) in one turn. |
+| Production logs | 0 errors in `forge logs -e production`. |
 | Repository checks | `./eval.sh`: 9/9 gates, including 123 tests, a Jira event replay, type checks, UI build, external egress scan and real `forge lint` (0 errors, 0 warnings). |
-| Coverage & JSM | Verified live in both Jira Software (`KEPT`) and Jira Service Management agent views (`ENGS-29`, `service_desk` request with SLAs and Reply to customer; [capture](docs/img/jsm-panel-live.png)). External JSM customer-facing portal views are outside this app's scope. Kept renders in light theme only. |
+| Coverage & JSM | Verified live in both Jira Software (`KEPT`) and cross-project in Jira Service Management agent view (`ENGS-29`, `service_desk` request: recorded a real promise bound to Jira Software ticket `KEPT-19`, verified live **+35d** Promise Line beside SLAs, then removed it cleanly via two-step **Remove promise**; [capture](docs/img/jsm-panel-live.png)). External JSM customer-facing portal views are outside this app's scope. Kept renders in light theme only. |
 
 ## Run it
 
