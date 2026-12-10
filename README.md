@@ -65,7 +65,9 @@ Also pictured: [ACME's slipped customer panel](docs/img/customer-slipped.png), [
 
 ## Demo video
 
-Watch the 2:45 live walkthrough on YouTube: [https://youtu.be/yJd9CvcjeDY](https://youtu.be/yJd9CvcjeDY)
+Watch the 2:44 live screen recording on YouTube: [https://youtu.be/PYPoEkE1AJ4](https://youtu.be/PYPoEkE1AJ4)
+
+It was recorded on Dec 10, 2026 in our own Jira Cloud site with Kept 2.1.0 (Production). It shows the sample reset, a comment date confirmed from the issue panel, two Fix Version moves (the same-date move stays silent, the +35d move turns the ledger red), the native JQL filter, and the Promise Keeper Rovo agent. Waits for Jira are shown faster where the on-screen badge says so. The narration is a synthetic voice.
 
 ## What's in the app
 
@@ -201,6 +203,7 @@ every scope, product and acceptance decision.
 | **GPT 6.2 Astra** | Production documentation, screenshot gallery, demo video and submission preparation. |
 | **Gemini 4** | Orchestration: delegating tasks, summarising results, checking gate output. |
 | **Kokoro v1.0** | Local neural text-to-speech for the demo voiceover. |
+| **Claude Opus 5.5**, via the pi coding-agent harness | Replacement demo video (Dec 10, 2026): drove the live Jira session in the entrant's own browser, recorded it, and added captions and narration. |
 
 The agents commit under the entrant's git identity, so `git log` shows one author
 (`kketchup777-cpu`). Generated code is checked by the deterministic gates in `./eval.sh`.
