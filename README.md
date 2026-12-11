@@ -65,9 +65,9 @@ Also pictured: [ACME's slipped customer panel](docs/img/customer-slipped.png), [
 
 ## Demo video
 
-Watch the 2:44 live screen recording on YouTube: [https://youtu.be/PYPoEkE1AJ4](https://youtu.be/PYPoEkE1AJ4)
+Watch the 2:52 screen recording on YouTube: [https://youtu.be/Vk_UPM6enW4](https://youtu.be/Vk_UPM6enW4)
 
-It was recorded on Dec 10, 2026 in our own Jira Cloud site with Kept 2.1.0 (Production). It shows the sample reset, a comment date confirmed from the issue panel, two Fix Version moves (the same-date move stays silent, the +35d move turns the ledger red), the native JQL filter, and the Promise Keeper Rovo agent. Waits for Jira are shown faster where the on-screen badge says so. The narration is a synthetic voice.
+It was recorded on Dec 10, 2026 in our own Jira Cloud site with Kept 2.1.0 (Production), as continuous takes with the pointer, clicks and typing as they happened. It shows the sample reset, a comment date confirmed from the issue panel, two Fix Version moves (the same-date move stays silent, the +35d move turns the ledger red), the native JQL filter, and the Promise Keeper Rovo agent. Page loads, the sample reset and Rovo's thinking time play faster where the on-screen badge says so. The narration is a synthetic voice.
 
 ## What's in the app
 
