@@ -13,11 +13,11 @@ Software project. Use a fresh test project.
 
 Sample dates are computed relative to the day you click **Seed sample workspace**: both customers
 are promised that day + 14, versions 4.2 and 4.2.1 ship on that same day, and 4.3 ships 35 days
-later. Our Production `v2.1.0` gallery screenshots were captured on Dec 9, 2026, so they show Dec 23
-and Jan 27 (the 2:45 demo video was recorded on Dec 8 before `v2.1.0` and shows Dec 15 and Jan 19).
+later. The demo video and the first three gallery screenshots were recorded on Dec 11, 2026 on Production
+`v2.2.0`, so they show Dec 25 and Jan 29; the other gallery captures are from Dec 9 (`v2.1.0`, Dec 23 and Jan 27).
 Your dates will differ, but the gaps are the same: 4.2.1 lands on the promised day and 4.3 is **+35d**.
 
-Production `v2.1.0` is eligible for **Runs on Atlassian**. Forge App ID:
+Production `v2.2.0` is eligible for **Runs on Atlassian**. Forge App ID:
 `ari:cloud:ecosystem::app/b5b0b93d-a601-4801-9c97-c122f8051dac`.
 
 [install]: https://developer.atlassian.com/console/install/b5b0b93d-a601-4801-9c97-c122f8051dac?signature=AYABePsYxzNHNP6VPvc85xWeJ%2BYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB1G7xQ6kndzzTQzL7w7Dn2QAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDLu86I5c4FY5x1BXagIBEIA7dkPiEdpmiwRtQ4C5eMJVO6%2BcA2vFMMUPFP4NErlizHLrvkNytv1wng5bI8EnXEp7oJcmuQCjyrDmydkAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGsGdetSOZ9pkgpwB0heb7DAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM%2F7Sc4PxZEzyXkalGAgEQgDtwC8cTUVEzEbjlu4qkc6dMrZhQ5ujBx6ZProvD9V4zKuGN37e2BIZBo%2BBcP4mnFZU59NbAlShwsjlwzwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEASeYYqVohSyGTtB%2FAFkREIwAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwnEJE%2FJ4JsOav5bnICARCAO%2F%2Ff4ERD4z0EnjqAhpQVgo5Vte44ryGQHeR7982hjgO2T1RApY0CYPEF%2FPNtvQuru2BOQGPpTuNR9j0qAgAAAAAMAAAQAAAAAAAAAAAAAAAAAFXEMRRYOM9Ngcm0oQpHCzH%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLAWsUzzs5pnCPi92CYoi08IyqOeY20PAy0w3ioxU23UxOwkPAm37J5xodt5a1r9CNMVChtobf8Iwl8b6qnqPfxmNI%3D&product=jira
@@ -44,17 +44,17 @@ before they move it.
 
 ## Screenshots (Live Production Jira + JSM + Rovo)
 
-Captured in English Jira Cloud on Production `v2.1.0` on Dec 9, 2026 (`KEPT` Jira Software project with relative dates Dec 23 / Jan 27 across two customers — ACME `KEPT-17` and Globex `KEPT-18`, both bound to dev fix `KEPT-19` — plus a live cross-project promise recorded on JSM `service_desk` request `ENGS-29`). The ring marks the day promised to the customer; the post marks the current release date. Select an image for the full-size capture.
+Captured in English Jira Cloud. The first three images are frames from the Dec 11, 2026 recording on Production `v2.2.0` (relative dates Dec 25 / Jan 29; ACME `KEPT-57` and Globex `KEPT-58`, both bound to dev fix `KEPT-59`). The JSM, JQL and Rovo captures are from Dec 9 on `v2.1.0` (Dec 23 / Jan 27; ACME `KEPT-17`, Globex `KEPT-18`, fix `KEPT-19`, plus a live cross-project promise recorded on JSM `service_desk` request `ENGS-29`), before the Dec 11 UI restyle. The ring marks the day promised to the customer; the post marks the current release date. Select an image for the full-size capture.
 
 | The release moved | Before you move the dev ticket |
 | --- | --- |
-| [![Ledger showing ACME and Globex 35 days past the promised date](docs/img/ledger-slipped.png)](docs/img/ledger-slipped.png) | [![Dev ticket panel warning before moving KEPT-19 from 4.2 to 4.3](docs/img/dev-panel-warning.png)](docs/img/dev-panel-warning.png) |
-| Moving `KEPT-19` to 4.3 shifts both ACME (`KEPT-17`) and Globex (`KEPT-18`) from Dec 23 to Jan 27, **+35d** late. | Engineers see both dependent customer dates (ACME and Globex) *before* changing Fix Version on `KEPT-19`. |
+| [![Ledger showing ACME and Globex 35 days past the promised date](docs/img/ledger-slipped.png)](docs/img/ledger-slipped.png) | [![Dev ticket panel warning before moving KEPT-59 from 4.2 to 4.3](docs/img/dev-panel-warning.png)](docs/img/dev-panel-warning.png) |
+| Moving `KEPT-59` to 4.3 shifts both ACME (`KEPT-57`) and Globex (`KEPT-58`) from Dec 25 to Jan 29, **+35d** late. | Engineers see both dependent customer dates (ACME and Globex) *before* changing Fix Version on `KEPT-59`. |
 
 | A move that stays silent | Live cross-project Jira Service Management (JSM) |
 | --- | --- |
 | [![ACME issue panel showing Same date · silent with No alerts recorded](docs/img/samedate-silent.png)](docs/img/samedate-silent.png) | [![Kept panel running live on JSM Service Request ENGS-29 with a +35d Promise Line bound to KEPT-19 beside SLAs](docs/img/jsm-panel-live.png)](docs/img/jsm-panel-live.png) |
-| Moving `4.2 → 4.2.1` keeps Dec 23 intact: recorded quietly as **Same date · silent**, **No alerts recorded**. | Real cross-project promise recorded on JSM `service_desk` request `ENGS-29` against dev ticket `KEPT-19`, rendering a live **+35d** Promise Line beside SLAs. |
+| Moving `4.2 → 4.2.1` keeps Dec 25 intact: recorded quietly as **Same date · silent**, **No alerts recorded**. | Real cross-project promise recorded on JSM `service_desk` request `ENGS-29` against dev ticket `KEPT-19`, rendering a live **+35d** Promise Line beside SLAs. |
 
 | Find slipped tickets via native JQL | Promise Keeper in Rovo |
 | --- | --- |
@@ -65,9 +65,9 @@ Also pictured: [ACME's slipped customer panel](docs/img/customer-slipped.png), [
 
 ## Demo video
 
-Watch the 2:52 screen recording on YouTube: [https://youtu.be/Vk_UPM6enW4](https://youtu.be/Vk_UPM6enW4)
+Watch the 2:53 screen recording on YouTube: [https://youtu.be/s7ocnenh-sA](https://youtu.be/s7ocnenh-sA)
 
-It was recorded on Dec 10, 2026 in our own Jira Cloud site with Kept 2.1.0 (Production), as continuous takes with the pointer, clicks and typing as they happened. It shows the sample reset, a comment date confirmed from the issue panel, two Fix Version moves (the same-date move stays silent, the +35d move turns the ledger red), the native JQL filter, and the Promise Keeper Rovo agent. Page loads, the sample reset and Rovo's thinking time play faster where the on-screen badge says so. The narration is a synthetic voice.
+It was recorded on Dec 11, 2026 in our own Jira Cloud site with Kept 2.2.0 (Production), as continuous takes with the pointer, clicks and typing as they happened. It shows the sample reset, a comment date confirmed from the issue panel, two Fix Version moves (the same-date move stays silent, the +35d move turns the ledger red), the native JQL filter, and the Promise Keeper Rovo agent. Page loads, the sample reset and Rovo's thinking time play faster where the on-screen badge says so. The narration is a synthetic voice.
 
 ## What's in the app
 
@@ -127,7 +127,7 @@ resolver shapes).
 
 ## Status
 
-Verified live on Production `v2.1.0` on 2026-12-09 in the `KEPT` project (`KEPT-17` ACME, `KEPT-18` Globex, `KEPT-19` SAML fix, dates Dec 23 / Jan 27) and cross-project on JSM `ENGS-29` on `one-atlas-vfan.atlassian.net`. The Dec 8 walkthrough and demo video ran on `v2.0.0` with pre-reset keys (`KEPT-9/10/11`, Dec 15 / Jan 19). Jira assigns new keys on another site or after a reset.
+Production `v2.2.0` (Dec 11, 2026) restyled the issue panel and ledger with Atlassian design tokens and dark-mode support; the demo video was re-recorded on it the same day (`KEPT-57/58/59`, Dec 25 / Jan 29). The checks below were first verified live on Production `v2.1.0` on 2026-12-09 in the `KEPT` project (`KEPT-17` ACME, `KEPT-18` Globex, `KEPT-19` SAML fix, dates Dec 23 / Jan 27) and cross-project on JSM `ENGS-29` on `one-atlas-vfan.atlassian.net`. The Dec 8 walkthrough and demo video ran on `v2.0.0` with pre-reset keys (`KEPT-9/10/11`, Dec 15 / Jan 19). Jira assigns new keys on another site or after a reset.
 
 | Check | Result |
 | --- | --- |
