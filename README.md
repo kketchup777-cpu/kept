@@ -17,7 +17,7 @@ later. The demo video and the first three gallery screenshots were recorded on D
 `v2.2.0`, so they show Dec 25 and Jan 29; the other gallery captures are from Dec 9 (`v2.1.0`, Dec 23 and Jan 27).
 Your dates will differ, but the gaps are the same: 4.2.1 lands on the promised day and 4.3 is **+35d**.
 
-Production `v2.2.0` is eligible for **Runs on Atlassian**. Forge App ID:
+Production `v2.3.0` is eligible for **Runs on Atlassian**. Forge App ID:
 `ari:cloud:ecosystem::app/b5b0b93d-a601-4801-9c97-c122f8051dac`.
 
 [install]: https://developer.atlassian.com/console/install/b5b0b93d-a601-4801-9c97-c122f8051dac?signature=AYABePsYxzNHNP6VPvc85xWeJ%2BYAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB1G7xQ6kndzzTQzL7w7Dn2QAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDLu86I5c4FY5x1BXagIBEIA7dkPiEdpmiwRtQ4C5eMJVO6%2BcA2vFMMUPFP4NErlizHLrvkNytv1wng5bI8EnXEp7oJcmuQCjyrDmydkAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGsGdetSOZ9pkgpwB0heb7DAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM%2F7Sc4PxZEzyXkalGAgEQgDtwC8cTUVEzEbjlu4qkc6dMrZhQ5ujBx6ZProvD9V4zKuGN37e2BIZBo%2BBcP4mnFZU59NbAlShwsjlwzwAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEASeYYqVohSyGTtB%2FAFkREIwAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwnEJE%2FJ4JsOav5bnICARCAO%2F%2Ff4ERD4z0EnjqAhpQVgo5Vte44ryGQHeR7982hjgO2T1RApY0CYPEF%2FPNtvQuru2BOQGPpTuNR9j0qAgAAAAAMAAAQAAAAAAAAAAAAAAAAAFXEMRRYOM9Ngcm0oQpHCzH%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLAWsUzzs5pnCPi92CYoi08IyqOeY20PAy0w3ioxU23UxOwkPAm37J5xodt5a1r9CNMVChtobf8Iwl8b6qnqPfxmNI%3D&product=jira
@@ -127,7 +127,7 @@ resolver shapes).
 
 ## Status
 
-Production `v2.2.0` (Dec 11, 2026) restyled the issue panel and ledger with Atlassian design tokens and dark-mode support; the demo video was re-recorded on it the same day (`KEPT-57/58/59`, Dec 25 / Jan 29). The checks below were first verified live on Production `v2.1.0` on 2026-12-09 in the `KEPT` project (`KEPT-17` ACME, `KEPT-18` Globex, `KEPT-19` SAML fix, dates Dec 23 / Jan 27) and cross-project on JSM `ENGS-29` on `one-atlas-vfan.atlassian.net`. The Dec 8 walkthrough and demo video ran on `v2.0.0` with pre-reset keys (`KEPT-9/10/11`, Dec 15 / Jan 19). Jira assigns new keys on another site or after a reset.
+Production `v2.2.0` (Dec 11, 2026) restyled the issue panel and ledger with Atlassian design tokens and dark-mode support, and `v2.3.0` the same day dropped the amber for undated promises and made the seed button secondary once a project has promises; the demo video was recorded on `v2.2.0` (the `v2.3.0` changes do not appear in its flows) (`KEPT-57/58/59`, Dec 25 / Jan 29). The checks below were first verified live on Production `v2.1.0` on 2026-12-09 in the `KEPT` project (`KEPT-17` ACME, `KEPT-18` Globex, `KEPT-19` SAML fix, dates Dec 23 / Jan 27) and cross-project on JSM `ENGS-29` on `one-atlas-vfan.atlassian.net`. The Dec 8 walkthrough and demo video ran on `v2.0.0` with pre-reset keys (`KEPT-9/10/11`, Dec 15 / Jan 19). Jira assigns new keys on another site or after a reset.
 
 | Check | Result |
 | --- | --- |
