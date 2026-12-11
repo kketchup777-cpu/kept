@@ -23,8 +23,6 @@
   --red: var(--ds-icon-danger, #C9372C);
   --red-text: var(--ds-text-danger, #AE2E24);
   --green: var(--ds-icon-success, #22A06B);
-  --warn: var(--ds-icon-warning, #E06C00);
-  --warn-text: var(--ds-text-warning, #A54800);
   --link: var(--ds-link, #1868DB);
   --brand: var(--ds-background-brand-bold, #1868DB);
   --brand-hover: var(--ds-background-brand-bold-hovered, #1558BC);
@@ -64,7 +62,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 :is(.verdict, .warn-head, .status-line, .headline, .chip).SLIPPED::before, .notice.error::before { background: var(--red); }
 :is(.verdict, .warn-head, .status-line, .headline, .chip):is(.ON_TRACK, .KEPT)::before, .notice.ok::before { background: var(--green); }
-:is(.verdict, .warn-head, .status-line, .headline, .chip).UNSCHEDULED::before { background: var(--warn); }
+:is(.verdict, .warn-head, .status-line, .headline, .chip).UNSCHEDULED::before { background: var(--subtlest); }
 :is(.verdict, .warn-head, .status-line, .headline, .chip):is(.UNKNOWN, .QUIET)::before { background: var(--subtlest); }
 
 /* ---------- controls ---------- */
@@ -100,7 +98,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* A promise's state as words: a dot and a sentence-case word, red text only when broken. */
 .chip { display: inline-block; font-size: 14px; line-height: 20px; color: var(--muted); white-space: nowrap; }
 .chip.SLIPPED { color: var(--red-text); font-weight: 600; }
-.chip.UNSCHEDULED { color: var(--warn-text); }
+.chip.UNSCHEDULED { color: var(--muted); }
 
 .jql { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--muted); }
 
@@ -126,7 +124,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   transition: left 220ms cubic-bezier(0.22, 1, 0.36, 1), width 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .pl.compact .pl-span { top: 10px; }
-/* the gap is red only when the promise slips; early and on-day spans stay neutral */
+/* the gap is red only when the promise slips; early, on-day and undated spans stay neutral (no amber: unknown is not broken) */
 .pl-span.SLIPPED { background: var(--red); }
 .pl-span.ON_TRACK, .pl-span.KEPT { background: var(--subtlest); }
 /* open-ended lines are drawn as gradients so the dash rhythm is identical at every width */
@@ -179,7 +177,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .pl-delta.SLIPPED { color: var(--red-text); }
 .pl-delta.ON_TRACK, .pl-delta.KEPT { color: var(--ink); }
-.pl-delta.UNSCHEDULED { color: var(--warn-text); font-weight: 400; }
+.pl-delta.UNSCHEDULED { color: var(--muted); font-weight: 400; }
 .pl-delta.UNKNOWN, .pl-delta.QUIET { color: var(--muted); font-weight: 400; }
 
 .pl-label {
@@ -321,7 +319,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .ledger h1 { font-size: 20px; line-height: 28px; font-weight: 600; }
 .status-line { margin-top: 4px; }
 .status-line .slip { color: var(--red-text); }
-.status-line .amber { color: var(--warn-text); }
+.status-line .amber { color: var(--muted); }
 .status-line .unknown { color: var(--ink); }
 .ledger-main > .status-line + .notice { margin-top: 16px; }
 
@@ -340,7 +338,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .vhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding-bottom: 8px; }
 .vhead h2 { font-size: 14px; line-height: 20px; font-weight: 600; }
 .vhead .date { color: var(--muted); }
-.vhead .date.none { color: var(--warn-text); }
+.vhead .date.none { color: var(--muted); }
 .vhead .date.preview-date { color: var(--ink); font-weight: 600; }
 .vhead .meta { color: var(--muted); font-size: 12px; line-height: 16px; }
 .prow { padding: 10px 0; border-top: 1px solid var(--line); }
@@ -349,7 +347,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .prow .who > span { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .prow .delta { text-align: right; white-space: nowrap; color: var(--muted); }
 .prow .delta.SLIPPED { color: var(--red-text); font-weight: 600; }
-.prow .delta.UNSCHEDULED { color: var(--warn-text); }
+.prow .delta.UNSCHEDULED { color: var(--muted); }
 .prow .delta.UNKNOWN { color: var(--subtlest); }
 .prow.hidden-customer .who b { color: var(--muted); }
 .ledger-note { margin-top: 12px; font-size: 12px; line-height: 16px; color: var(--muted); }

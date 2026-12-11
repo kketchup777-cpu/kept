@@ -252,7 +252,8 @@ function sampleBlock() {
       ? 'Move the sample dev ticket between 4.2, 4.2.1 and 4.3 in Jira and watch the promises follow. Reset re-creates the sample with dates counted from today and removes only what Kept created.'
       : `Creates versions ${versions}, two customer tickets with promise comments and two dev tickets in this project, all prefixed ${SAMPLE_PREFIX}. Dates count from today.`),
     s.canManage ? h('div', { class: 'acts' },
-      s.present ? null : h('button', { class: 'btn primary', disabled: Boolean(busy), onclick: () => runSample('seedSample') }, busy === 'seedSample' ? 'Creating…' : 'Seed sample workspace'),
+      // Brand blue only when seeding is the page's next step; with live promises it is a side tool.
+      s.present ? null : h('button', { class: (model.groups || []).some((g) => g.promises.length) ? 'btn secondary' : 'btn primary', disabled: Boolean(busy), onclick: () => runSample('seedSample') }, busy === 'seedSample' ? 'Creating…' : 'Seed sample workspace'),
       s.present ? h('button', { class: 'btn secondary', disabled: Boolean(busy), onclick: () => runSample('resetSample') }, busy === 'resetSample' ? 'Resetting…' : 'Reset sample') : null)
       : h('p', null, 'Only project admins can create sample data here.'));
 }
