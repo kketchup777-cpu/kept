@@ -4,6 +4,7 @@
  * beside it. A what-if never writes to Jira: affected rows preview the simulated plan in place
  * and say so, and clearing the scenario returns them to the live plan.
  */
+import { view } from '@forge/bridge';
 import { h, mount, plural, copyText } from './shared/dom';
 import { call, openSearch } from './shared/api';
 import { promiseLine, sharedDomain, ticks, positionOf, deltaText } from './shared/promise-line';
@@ -30,7 +31,7 @@ async function load({ quiet = false } = {}) {
   } catch (error) {
     mount(root, h('div', { class: 'ledger' }, h('div', { class: 'ledger-main' },
       h('p', { class: 'notice error', role: 'alert' }, error.message),
-      h('p', { style: { marginTop: '10px' } }, h('button', { class: 'btn secondary', onclick: () => load() }, 'Try again')))));
+      h('p', { class: 'retry' }, h('button', { class: 'btn secondary', onclick: () => load() }, 'Try again')))));
   }
 }
 
@@ -115,7 +116,7 @@ function rowFor(p, domain) {
   return h('div', { class: `grid-row prow${after ? ' whatif' : ''}`, 'data-id': p.record.id },
     h('div', { class: 'who' },
       h('b', { title: p.record.customerLabel }, p.record.customerLabel),
-      h('span', null, `${p.record.customerIssueKey} · promised ${formatDay(p.record.promisedDate)} · ${p.record.devIssueKey}`,
+      h('span', null, h('span', { class: 'key' }, p.record.customerIssueKey), ` promised ${formatDay(p.record.promisedDate)} · ${p.record.devIssueKey}`,
         after ? h('span', { class: 'preview' }, `Preview: ${after.planVersionName || 'plan'} ${after.planDate ? formatDay(after.planDate) : 'has no date'}`) : null)),
     promiseLine(v, { compact: true, domain, label: `${p.record.customerLabel}${after ? ' (what-if)' : ''}` }),
     h('div', { class: `delta ${v.state}` }, after ? h('span', null, deltaText(v), h('span', { class: 'sr-only' }, ' if this happens')) : deltaText(v)));
@@ -151,7 +152,7 @@ function shiftedTo(v) {
 }
 
 function statusSentence(counts, total) {
-  if (!total) return h('p', { class: 'status-line' }, 'No promises are recorded against this project yet.');
+  if (!total) return h('p', { class: 'status-line QUIET' }, 'No promises are recorded against this project yet.');
   const parts = [];
   if (counts.SLIPPED) parts.push(h('span', { class: 'slip' }, `${plural(counts.SLIPPED, 'promise')} ${counts.SLIPPED === 1 ? 'has' : 'have'} slipped`));
   if (counts.UNSCHEDULED) parts.push(h('span', { class: 'amber' }, `${counts.UNSCHEDULED} ${counts.UNSCHEDULED === 1 ? 'has' : 'have'} no release date`));
@@ -161,7 +162,10 @@ function statusSentence(counts, total) {
   const out = [];
   parts.forEach((p, i) => { if (i) out.push(i === parts.length - 1 ? ' and ' : ', '); out.push(p); });
   const previewing = impact && !impact.error && hasScenario();
-  return h('p', { class: 'status-line' }, previewing ? 'Live in Jira: ' : null, out, `. Checked against live Fix Version dates just now.`);
+  // The dot takes the worst live state, so the sentence's colour matches its first clause.
+  const worst = counts.SLIPPED ? 'SLIPPED' : counts.UNSCHEDULED ? 'UNSCHEDULED' : counts.UNKNOWN ? 'UNKNOWN' : 'ON_TRACK';
+  return h('p', { class: `status-line ${worst}` }, previewing ? h('span', { class: 'muted' }, 'Live in Jira: ') : null, out, '. ',
+    h('span', { class: 'muted' }, 'Checked against live Fix Version dates just now.'));
 }
 
 /* ---------- dock ---------- */
@@ -194,13 +198,14 @@ function dock() {
           dated.map((v) => h('option', { value: v.id, selected: v.id === whatIf.toVersionId }, `${v.name} · ${formatDayLong(v.releaseDate)}`))))];
 
   return h('aside', { class: 'dock', 'aria-label': 'What-if simulator' },
-    h('h2', null, 'What if the plan moves?'),
-    h('p', { class: 'lead' }, 'Preview which customer dates break before anyone edits Jira. Nothing is saved.'),
-    h('div', { class: 'seg', role: 'group', 'aria-label': 'Scenario' },
-      h('button', { type: 'button', 'aria-pressed': String(whatIf.mode === 'shift'), onclick: () => { whatIf.mode = 'shift'; render(); scheduleSimulate(); } }, 'Shift a release'),
-      h('button', { type: 'button', 'aria-pressed': String(whatIf.mode === 'move'), onclick: () => { whatIf.mode = 'move'; render(); scheduleSimulate(); } }, 'Move an issue')),
-    controls,
-    impactBlock(),
+    h('section', { class: 'tool whatif-tool', 'aria-label': 'What if the plan moves?' },
+      h('h2', null, 'What if the plan moves?'),
+      h('p', { class: 'lead' }, 'Preview which customer dates break before anyone edits Jira. Nothing is saved.'),
+      h('div', { class: 'seg', role: 'group', 'aria-label': 'Scenario' },
+        h('button', { type: 'button', 'aria-pressed': String(whatIf.mode === 'shift'), onclick: () => { whatIf.mode = 'shift'; render(); scheduleSimulate(); } }, 'Shift a release'),
+        h('button', { type: 'button', 'aria-pressed': String(whatIf.mode === 'move'), onclick: () => { whatIf.mode = 'move'; render(); scheduleSimulate(); } }, 'Move an issue')),
+      controls,
+      impactBlock()),
     sampleBlock());
 }
 
@@ -222,16 +227,16 @@ function impactBlock() {
     h('p', { class: 'muted' }, impact.scenarioLabel),
     h('p', { class: `headline ${cls}` }, headline),
     rows.length ? h('ul', null, rows.map((r) => h('li', null,
-      h('div', null, h('b', null, r.promise.customerLabel), ` · ${r.promise.customerIssueKey}`),
+      h('div', null, h('b', null, r.promise.customerLabel), ' ', h('span', { class: 'key' }, r.promise.customerIssueKey)),
       h('div', { class: 'line2' }, `Promised ${formatDay(r.promise.promisedDate)} · `,
         r.after.state === 'SLIPPED' ? `${formatSlip(r.after.slipDays)} (${r.after.planVersionName} ${formatDay(r.after.planDate)})`
           : r.after.state === 'UNSCHEDULED' ? 'no release date' : `on track (${formatDay(r.after.planDate)})`)))) : null,
-    restricted ? h('p', { class: 'line2 muted', style: { marginTop: '6px', fontSize: '12.5px' } }, `+${plural(restricted, 'promise')} on customer issues you can't open.`) : null,
+    restricted ? h('p', { class: 'line2 restricted-note' }, `+${plural(restricted, 'promise')} on customer issues you can't open.`) : null,
     safest && whatIf.mode === 'move' ? h('p', { class: 'safest' },
       safest.keepsAll ? 'Latest version that keeps every promise: ' : 'Least damaging version: ',
       h('b', null, `${safest.version.name} · ${formatDay(safest.version.releaseDate)}`),
       safest.keepsAll ? '' : ` (${formatSlip(safest.totalSlipDays)} in total)`) : null,
-    h('p', null, h('button', { class: 'btn link', style: { marginTop: '8px' }, onclick: () => { whatIf.days = 0; whatIf.mode = 'shift'; impact = null; render(); } }, 'Clear what-if')));
+    h('p', { class: 'clear' }, h('button', { class: 'btn link', onclick: () => { whatIf.days = 0; whatIf.mode = 'shift'; impact = null; render(); } }, 'Clear what-if')));
 }
 
 function sampleBlock() {
@@ -241,13 +246,13 @@ function sampleBlock() {
   const versions = sample
     ? sample.versions.map((v) => `${v.name} (${formatDay(v.releaseDate)})`).join(', ')
     : `4.2, 4.2.1 (today + ${SAMPLE_PROMISE_OFFSET_DAYS} days) and 4.3 (${SAMPLE_SLIP_DAYS} days later)`;
-  return h('section', { class: 'sample', 'aria-label': 'Sample workspace' },
+  return h('section', { class: 'sample tool', 'aria-label': 'Sample workspace' },
     h('h2', null, s.present ? 'Sample workspace is ready' : 'Try it on sample data'),
     h('p', null, s.present
       ? 'Move the sample dev ticket between 4.2, 4.2.1 and 4.3 in Jira and watch the promises follow. Reset re-creates the sample with dates counted from today and removes only what Kept created.'
       : `Creates versions ${versions}, two customer tickets with promise comments and two dev tickets in this project, all prefixed ${SAMPLE_PREFIX}. Dates count from today.`),
     s.canManage ? h('div', { class: 'acts' },
-      s.present ? null : h('button', { class: 'btn', disabled: Boolean(busy), onclick: () => runSample('seedSample') }, busy === 'seedSample' ? 'Creating…' : 'Seed sample workspace'),
+      s.present ? null : h('button', { class: 'btn primary', disabled: Boolean(busy), onclick: () => runSample('seedSample') }, busy === 'seedSample' ? 'Creating…' : 'Seed sample workspace'),
       s.present ? h('button', { class: 'btn secondary', disabled: Boolean(busy), onclick: () => runSample('resetSample') }, busy === 'resetSample' ? 'Resetting…' : 'Reset sample') : null)
       : h('p', null, 'Only project admins can create sample data here.'));
 }
@@ -278,23 +283,24 @@ function render() {
   const copyStatus = h('span', { class: 'muted', role: 'status' });
 
   const main = h('main', { class: 'ledger-main' },
-    flash ? h('p', { class: `notice ${flash.kind}`, role: 'status', style: { marginBottom: '12px' } }, flash.text) : null,
+    flash ? h('p', { class: `notice ${flash.kind}`, role: 'status' }, flash.text) : null,
     h('h1', null, `Customer promises in ${model.project.name || model.project.key}`),
     statusSentence(model.counts || {}, total),
-    impact && !impact.error && hasScenario() ? h('p', { class: 'notice', style: { marginTop: '14px' } }, `Previewing “${impact.scenarioLabel}”. Rows that change show the simulated plan; Jira is unchanged.`) : null,
+    impact && !impact.error && hasScenario() ? h('p', { class: 'notice' }, `Previewing “${impact.scenarioLabel}”. Rows that change show the simulated plan; Jira is unchanged.`) : null,
     domain && total ? h('div', { class: 'ticks', 'aria-hidden': 'true' }, h('div', { class: 'grid-row' },
       h('div'),
       h('div', { class: 'scale' }, tickDays.map((d) => {
         const pct = positionOf(d, domain);
-        // Labels near either edge hang inward so they never clip at narrow widths.
-        const shift = pct > 96 ? 'translateX(-100%)' : pct < 3 ? 'translateX(0)' : 'translateX(-50%)';
-        return h('span', { style: { left: `${pct}%`, transform: shift } }, formatDay(d));
+        // A label at the very right would have to hang inward onto its neighbour, so it is left out
+        // (each row states its own dates); one at the very left hangs inward so it never clips.
+        if (pct > 96) return null;
+        return h('span', { class: pct < 3 ? 'start' : 'mid', style: { left: `${pct}%` } }, formatDay(d));
       })),
       h('div'))) : null,
-    total ? groups.map((g) => groupBlock(g, domain)) : h('div', { class: 'empty', style: { marginTop: '18px' } },
+    total ? groups.map((g) => groupBlock(g, domain)) : h('div', { class: 'empty' },
       h('p', null, 'Open a customer issue and use ', h('b', null, 'Record promise'), ', or seed the sample workspace to see how Kept follows a release.')),
     total ? h('div', { class: 'jql ledger-jql' },
-      h('span', null, 'Every slipped promise, as a Jira filter:'),
+      h('span', null, 'Find every slipped promise'),
       h('code', null, slippedJql),
       h('button', { class: 'btn link', onclick: async () => { copyStatus.textContent = (await copyText(slippedJql)) ? 'Copied' : 'Copy blocked — select the query'; } }, 'Copy JQL'),
       h('button', { class: 'btn link', onclick: () => openSearch(slippedJql) }, 'Open in search'),
@@ -348,4 +354,7 @@ window.addEventListener('message', (event) => {
   if (event.data === 'kept:refresh') load({ quiet: true });
 });
 
+// Jira's design tokens (light or dark) arrive before the first render; offline, the CSS fallbacks apply.
+if (window.top === window.self) document.documentElement.classList.add('standalone');
+try { view.theme.enable().catch(() => {}); } catch { /* no host theming: keep the fallbacks */ }
 load();

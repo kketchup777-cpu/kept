@@ -5,6 +5,7 @@
  *   - on a dev ticket customer promises depend on: the preventive warning, before anyone moves it.
  * Every open re-reads Jira live on the backend (recompute-on-read), so nothing here is cached.
  */
+import { view } from '@forge/bridge';
 import { h, mount, plural, copyText } from './shared/dom';
 import { call, openSearch } from './shared/api';
 import { fitLineLabels, promiseLine, sharedDomain } from './shared/promise-line';
@@ -25,7 +26,7 @@ async function load({ quiet = false } = {}) {
   } catch (error) {
     mount(root, h('div', { class: 'panel' },
       h('p', { class: 'notice error', role: 'alert' }, error.message),
-      h('p', { style: { marginTop: '10px' } }, h('button', { class: 'btn secondary', onclick: () => load() }, 'Try again'))));
+      h('p', { class: 'retry' }, h('button', { class: 'btn secondary', onclick: () => load() }, 'Try again'))));
   }
 }
 
@@ -81,7 +82,7 @@ function subLine(item) {
   const last = [...(item.history || [])].reverse().find((e) => e.kind !== 'NO_CHANGE' && e.kind !== 'FIRST');
   const t = transitionText(last);
   const bits = [];
-  if (item.dev) bits.push(h('b', null, item.dev.key));
+  if (item.dev) bits.push(h('span', { class: 'key' }, item.dev.key));
   if (t && last.from && last.to && last.from.versionName !== last.to.versionName) bits.push(` moved ${last.from.versionName} → ${last.to.versionName}`);
   bits.push(bits.length ? ' · checked live against Jira just now' : 'Checked live against Jira just now');
   return h('p', { class: 'sub' }, bits);
@@ -99,7 +100,7 @@ function promiseBlock(item) {
     promiseLine(verdict, { label: `Promise to ${record.customerLabel}` }),
     record.quoteExcerpt ? h('p', { class: 'quote' }, record.quoteExcerpt) : null,
     record.devIssueKey ? h('p', { class: 'binding' },
-      'Bound to ', h('b', null, record.devIssueKey),
+      'Bound to ', h('span', { class: 'key' }, record.devIssueKey),
       item.dev && item.dev.summary ? ` ${item.dev.summary}` : '',
       record.boundVersionName ? ` · on ${record.boundVersionName} when recorded` : '',
       ` · promised ${formatDayLong(record.promisedDate)}`)
@@ -140,10 +141,10 @@ function dependentsBlock(dep) {
     : 'No fix version set.';
   const depDomain = sharedDomain(dep.visible.flatMap((d) => [d.promisedDate, d.verdict.planDate]));
   return h('section', { class: 'promise', 'aria-label': 'Customer promises that depend on this issue' },
-    h('h2', { class: 'warn-head' }, `${plural(total, 'customer promise')} ${total === 1 ? 'depends' : 'depend'} on ${dep.devIssue.key}`),
+    h('h2', { class: `warn-head ${worstState(dep.visible.map((d) => d.verdict.state))}` }, `${plural(total, 'customer promise')} ${total === 1 ? 'depends' : 'depend'} on ${dep.devIssue.key}`),
     h('p', { class: 'sub' }, `${planText} Check the effect before you move it.`),
     dep.visible.length ? h('ul', { class: 'dep-list' }, dep.visible.map((d) => h('li', null,
-      h('div', { class: 'who' }, h('b', { title: d.customerLabel }, d.customerLabel), h('span', null, `${d.customerIssueKey} · promised ${formatDay(d.promisedDate)}`)),
+      h('div', { class: 'who' }, h('b', { title: d.customerLabel }, d.customerLabel), h('span', null, h('span', { class: 'key' }, d.customerIssueKey), ` promised ${formatDay(d.promisedDate)}`)),
       promiseLine(d.verdict, { compact: true, domain: depDomain, label: d.customerLabel }),
       h('span', { class: `chip ${d.verdict.state}` }, chipText(d.verdict))))) : null,
     dep.restrictedCount ? h('p', { class: 'restricted' },
@@ -160,6 +161,12 @@ function dependentsBlock(dep) {
           else { effect = 'Every promise still on time · no alert'; cls = 'QUIET'; }
           return h('tr', null, h('td', null, h('b', null, o.version.name), ` · ${date}`), h('td', { class: `effect ${cls}` }, effect));
         })))] : null);
+}
+
+/** The state that colours a group's dot: anything slipped wins, then no date, then hidden, else holding. */
+function worstState(states) {
+  for (const s of ['SLIPPED', 'UNSCHEDULED', 'UNKNOWN']) if (states.includes(s)) return s;
+  return states.length ? 'ON_TRACK' : 'QUIET';
 }
 
 /** Promises late on a candidate version: newly slipped, slipping further, or still slipped. */
@@ -186,16 +193,16 @@ function chipText(v) {
 
 function suggestionsBlock(list) {
   if (!list.length) return null;
-  return h('section', { 'aria-label': 'Dates found in comments' },
+  return h('section', { class: 'tool', 'aria-label': 'Dates found in comments' },
     h('h3', { class: 'section-title' }, list.length === 1 ? 'A date in this issue looks like a promise' : `${list.length} dates in this issue look like promises`),
     list.slice(0, 3).map((s) => {
       const dev = devFor(s);
       return h('div', { class: 'suggestion' },
         h('div', null,
-          h('p', { class: 'what' }, h('b', null, formatDayLong(s.promisedDate)), s.version ? ` · ${s.version.name}` : '', dev ? ` · ${dev.key}` : ''),
+          h('p', { class: 'what' }, h('b', null, formatDayLong(s.promisedDate)), s.version ? ` · ${s.version.name}` : '', dev ? [' · ', h('span', { class: 'key' }, dev.key)] : ''),
           h('p', { class: 'src' }, `“${s.quoteExcerpt}”`)),
         h('div', { class: 'acts' },
-          dev ? h('button', { class: 'btn', onclick: (e) => confirmSuggestion(s, dev, e.currentTarget) }, `Confirm ${formatDay(s.promisedDate)}`) : null,
+          dev ? h('button', { class: 'btn primary', onclick: (e) => confirmSuggestion(s, dev, e.currentTarget) }, `Confirm ${formatDay(s.promisedDate)}`) : null,
           h('button', { class: 'btn secondary', onclick: () => openDrawer(s) }, dev ? 'Edit' : 'Review')));
     }));
 }
@@ -253,7 +260,7 @@ function drawerBlock() {
   const usingOther = drawer.devIssueKey === '__other' || !linked.length;
   const pv = previewVerdict();
   const set = (k) => (e) => { drawer[k] = e.target.value; render(); };
-  return h('form', { class: 'drawer', 'aria-label': 'Record promise', onsubmit: submitDrawer },
+  return h('form', { class: 'drawer tool', 'aria-label': 'Record promise', onsubmit: submitDrawer },
     h('h2', null, 'Record a promised date'),
     h('div', { class: 'field-row' },
       h('div', { class: 'field' },
@@ -279,7 +286,7 @@ function drawerBlock() {
       promiseLine(pv, { label: 'Preview' })) : null,
     drawer.error ? h('p', { class: 'notice error', role: 'alert' }, drawer.error) : null,
     h('div', { class: 'drawer-actions' },
-      h('button', { class: 'btn', type: 'submit', disabled: drawer.busy }, drawer.busy ? 'Recording…' : 'Record promise'),
+      h('button', { class: 'btn primary', type: 'submit', disabled: drawer.busy }, drawer.busy ? 'Recording…' : 'Record promise'),
       h('button', { class: 'btn secondary', type: 'button', onclick: () => { drawer = null; render(); } }, 'Cancel')));
 }
 
@@ -336,7 +343,7 @@ function jqlFooter() {
   const status = h('span', { class: 'muted', role: 'status' });
   return h('div', { class: 'foot' },
     h('div', { class: 'jql' },
-      h('span', null, 'Find every slipped promise:'),
+      h('span', null, 'Find every slipped promise'),
       h('code', null, jql),
       h('button', { class: 'btn link', onclick: async () => { status.textContent = (await copyText(jql)) ? 'Copied' : 'Copy blocked — select the query'; } }, 'Copy JQL'),
       h('button', { class: 'btn link', onclick: () => openSearch(jql) }, 'Open in search'),
@@ -354,23 +361,26 @@ function render() {
     return !(dev && recorded.has(`${s.promisedDate}|${dev.key}`));
   });
 
-  const head = h('div', { class: 'panel-head' },
-    h('h1', { class: 'sr-only' }, `Kept · ${model.issue.key}`),
-    !promises.length && !dep ? h('div', { class: 'empty' },
-      h('p', { class: 'verdict' }, 'No customer date is bound to this issue yet'),
-      h('p', { class: 'sub' }, 'Record a date you promised a customer and Kept holds it against the Fix Version it depends on.'))
-      : h('p', { class: 'sub', style: { marginTop: '7px' } },
-        [promises.length ? plural(promises.length, 'customer promise') + ' on this issue' : null,
-          dep ? 'Customer dates depend on this issue' : null].filter(Boolean).join(' · ')),
-    drawer ? null : h('button', { class: 'btn', onclick: () => openDrawer(null) }, 'Record promise'));
+  // Verdict first, then the drawing and rows; actions close the panel. An empty issue leads with
+  // its own sentence, and Record promise is the one primary action only when nothing else is offered.
+  const empty = !promises.length && !dep;
+  const lead = empty ? h('div', { class: 'empty' },
+    h('p', { class: 'verdict' }, 'No customer date is bound to this issue yet'),
+    h('p', { class: 'sub' }, 'Record a date you promised a customer and Kept holds it against the Fix Version it depends on.')) : null;
+  const count = [promises.length ? plural(promises.length, 'customer promise') + ' on this issue' : null,
+    dep ? 'Customer dates depend on this issue' : null].filter(Boolean).join(' · ');
+  const actions = drawer ? null : h('div', { class: 'panel-actions' },
+    h('button', { class: `btn${empty && !suggestions.length ? ' primary' : ''}`, onclick: () => openDrawer(null) }, 'Record promise'),
+    count ? h('p', { class: 'sub' }, count) : null);
 
   mount(root, h('main', { class: 'panel' },
-    flash ? h('p', { class: `notice ${flash.kind}`, role: 'status', style: { marginBottom: '8px' } }, flash.text) : null,
-    head,
-    drawer ? drawerBlock() : null,
+    flash ? h('p', { class: `notice ${flash.kind}`, role: 'status' }, flash.text) : null,
+    h('h1', { class: 'sr-only' }, `Kept · ${model.issue.key}`),
+    lead,
     dep ? dependentsBlock(dep) : null,
     promises.map(promiseBlock),
-    drawer ? null : suggestionsBlock(suggestions),
+    drawer ? drawerBlock() : suggestionsBlock(suggestions),
+    actions,
     promises.length || dep ? jqlFooter() : null));
   flash = null;
   fitLineLabels(root);
@@ -382,4 +392,7 @@ window.addEventListener('message', (event) => {
   if (event.data === 'kept:refresh') load({ quiet: true });
 });
 
+// Jira's design tokens (light or dark) arrive before the first render; offline, the CSS fallbacks apply.
+if (window.top === window.self) document.documentElement.classList.add('standalone');
+try { view.theme.enable().catch(() => {}); } catch { /* no host theming: keep the fallbacks */ }
 load();

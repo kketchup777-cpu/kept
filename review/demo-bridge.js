@@ -27,6 +27,10 @@ export async function invoke(name, payload = {}) {
 }
 
 export const view = {
+  /** Jira loads its design tokens here; offline there are none, so kept.css keeps its light fallbacks. */
+  theme: {
+    async enable() {},
+  },
   async getContext() {
     const c = context();
     return {

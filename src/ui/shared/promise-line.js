@@ -3,14 +3,14 @@
  *
  * Two days on a true day scale: the customer's promised day as a ringed railway stop, the live
  * Fix Version release day as a solid post, and the gap between them drawn in railway-delay
- * grammar. The geometry carries the verdict; colour only confirms it:
+ * grammar. The geometry carries the verdict; the gap is red only when the promise slips:
  *
- *   SLIPPED      ◎━━━━━━ +35d ━━━━━━▮   crimson span, the delta figure above it
- *   ON_TRACK     ▮━━ 7d to spare ━━◎     emerald span (plan before promise)
- *   same day     ◎ (double ring)         "on the day" — or "same date · silent" after a rename
- *   UNSCHEDULED  ◎- - - - - - - - - ⌷    amber dashed open end: no release date, never green
+ *   SLIPPED      ◎━━━━━━ +35d ━━━━━━▮   red span, the delta figure above it
+ *   ON_TRACK     ▮━━ 7d to spare ━━◎     grey span (plan before promise)
+ *   same day     ◎ (filled ring)         "on the day" — or "same date · silent" (muted) after a rename
+ *   UNSCHEDULED  ◎- - - - - - - - - ⌷    grey dashed open end: no release date, never "on track"
  *   UNKNOWN      ◎· · · · · · · · · ⌷    dotted: the plan is hidden from this viewer
- *   KEPT         ▮━━━◎ released          emerald, released on or before the promise
+ *   KEPT         ▮━━━◎ released          grey, released on or before the promise
  */
 import { h } from './dom';
 import { daysBetween, isIsoDate } from '../../core/state';
@@ -102,7 +102,7 @@ export function promiseLine(v, opts = {}) {
     }
     ariaText = `Promised ${formatDay(promised)}; ${why}.`;
   } else if (sameDay) {
-    // The release lands on the promised stop: the ring fills (emerald, or slate after a silent rename).
+    // The release lands on the promised stop: the ring fills (ink, or muted after a silent rename).
     parts.push(h('div', { class: `pl-pin same${quietRename ? ' silent' : ''}`, style: { left: `${pPromised}%` } }));
     if (!compact) {
       parts.push(h('div', { class: `pl-delta at-pin ${quietRename ? 'QUIET' : 'ON_TRACK'}`, style: { left: `${pPromised}%` } },
