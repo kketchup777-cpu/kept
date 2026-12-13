@@ -305,6 +305,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .suggestion { grid-template-columns: 1fr; }
   .history li { grid-template-columns: 52px minmax(0, 1fr); }
   .pl-week:nth-of-type(even) { display: none; }
+  /* An edge label hangs inward by half its width and met its neighbour in a ~250 px Jira mobile panel;
+     the pin labels above already name both ends. */
+  .pl-week.start, .pl-week.end { display: none; }
 }
 
 /* ---------- project ledger ---------- */

@@ -293,9 +293,10 @@ function render() {
       h('div', { class: 'scale' }, tickDays.map((d) => {
         const pct = positionOf(d, domain);
         // A label at the very right would have to hang inward onto its neighbour, so it is left out
-        // (each row states its own dates); one at the very left hangs inward so it never clips.
+        // (each row states its own dates); one near the left hangs inward so it never clips, even when
+        // a narrow Jira frame puts a few per cent at only a few pixels.
         if (pct > 96) return null;
-        return h('span', { class: pct < 3 ? 'start' : 'mid', style: { left: `${pct}%` } }, formatDay(d));
+        return h('span', { class: pct < 8 ? 'start' : 'mid', style: { left: `${pct}%` } }, formatDay(d));
       })),
       h('div'))) : null,
     total ? groups.map((g) => groupBlock(g, domain)) : h('div', { class: 'empty' },
